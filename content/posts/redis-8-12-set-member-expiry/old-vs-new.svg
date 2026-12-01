@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+  <title>The old shape stores one key per session plus a sweeper loop; the new shape stores one set whose members each carry a TTL</title>
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" class="f-hatch"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 z" class="f-arrowhead"/>
+    </marker>
+  </defs>
+
+  <text x="8" y="20" class="f-title">Old shape: one key per session</text>
+  <rect x="8" y="30" width="330" height="230" fill="url(#hatch)" class="f-frame"/>
+  <g data-step="1">
+    <rect x="22" y="44" width="302" height="34" rx="2" class="f-box"/>
+    <text x="34" y="66" class="f-code">session:alice</text>
+    <text x="312" y="66" class="f-code f-end">EX 3600</text>
+  </g>
+  <g data-step="1">
+    <rect x="22" y="86" width="302" height="34" rx="2" class="f-box"/>
+    <text x="34" y="108" class="f-code">session:bob</text>
+    <text x="312" y="108" class="f-code f-end">EX 60</text>
+  </g>
+  <g data-step="1">
+    <rect x="22" y="128" width="302" height="34" rx="2" class="f-box"/>
+    <text x="34" y="150" class="f-code">session:carol</text>
+    <text x="312" y="150" class="f-code f-end">no expiry</text>
+  </g>
+  <g data-step="2">
+    <rect x="22" y="178" width="302" height="62" rx="2" class="f-box f-dashed"/>
+    <text x="34" y="200" class="f-label">sweeper job</text>
+    <text x="34" y="222" class="f-small">SCAN + GET every minute</text>
+  </g>
+
+  <text x="382" y="20" class="f-title">New shape: one set, per-member TTLs</text>
+  <rect x="382" y="30" width="330" height="230" fill="url(#hatch)" class="f-frame"/>
+  <rect x="396" y="44" width="302" height="196" class="f-box"/>
+  <text x="408" y="64" class="f-label">sessions</text>
+  <line x1="396" y1="74" x2="698" y2="74" class="f-rule"/>
+  <g data-step="3">
+    <rect x="400" y="82" width="294" height="30" rx="2" class="f-a1"/>
+    <text x="408" y="102" class="f-code">sess:alice</text>
+    <text x="686" y="102" class="f-code f-end">TTL 3600s</text>
+  </g>
+  <g data-step="3">
+    <rect x="400" y="120" width="294" height="30" rx="2" class="f-a2"/>
+    <text x="408" y="140" class="f-code">sess:bob</text>
+    <text x="686" y="140" class="f-code f-end">TTL 60s</text>
+  </g>
+  <g data-step="3">
+    <rect x="400" y="158" width="294" height="30" rx="2" class="f-box"/>
+    <text x="408" y="178" class="f-code">sess:carol</text>
+    <text x="686" y="178" class="f-code f-end">no TTL</text>
+  </g>
+  <text x="408" y="222" class="f-small">1 key, no sweeper job</text>
+
+  <line x1="8" y1="290" x2="712" y2="290" class="f-rule"/>
+  <text x="8" y="314" class="f-small">1 one key per item means one SCAN per group question   2 the sweeper is a job to run and to debug</text>
+  <text x="8" y="334" class="f-small">3 one set holds the group; each member expires on its own schedule</text>
+</svg>
