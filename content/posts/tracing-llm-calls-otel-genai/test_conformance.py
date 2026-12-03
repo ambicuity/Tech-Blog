@@ -3,7 +3,7 @@
 Everything is measured against the stub provider and the pinned convention
 snapshot (convention.py); no claim depends on a real model call.
 
-Versions: opentelemetry-sdk 1.45.1, Python 3.12.
+Versions: opentelemetry-sdk 1.45.3, Python 3.12.
 """
 
 from decimal import Decimal
@@ -18,7 +18,10 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from convention import (
     CONVENTION_COMMIT,
+    CONVENTION_RELEASE,
+    CONVENTION_SNAPSHOT_DATE,
     KNOWN_CURRENT_ATTRS,
+    KNOWN_CURRENT_METRICS,
     LEGACY_RENAMES,
     find_legacy,
 )
@@ -74,8 +77,18 @@ def run_chat(harness, capture_content=False, **kwargs):
 
 
 def test_convention_snapshot_is_pinned():
-    # The names the code emits must trace to one verifiable commit.
-    assert CONVENTION_COMMIT == "547934afa90a34298441caf80c43b27255c3a292"
+    # The names the code emits must trace to one verifiable release.
+    assert CONVENTION_RELEASE == "v0.1.0"
+    assert CONVENTION_COMMIT == "d0e74ba6c48bcc4ded473b1828a8212f06b23753"
+    assert CONVENTION_SNAPSHOT_DATE == "2026-11-21"
+
+
+def test_operation_token_histograms_replace_client_token_usage():
+    # v0.1.0: gen_ai.client.token.usage is replaced by the per-operation
+    # histograms; the old name must not be treated as current.
+    assert "gen_ai.client.token.usage" not in KNOWN_CURRENT_METRICS
+    assert "gen_ai.client.inference.operation.input_tokens" in KNOWN_CURRENT_METRICS
+    assert "gen_ai.client.inference.operation.output_tokens" in KNOWN_CURRENT_METRICS
 
 
 def test_span_name_is_operation_plus_model(harness):
@@ -146,6 +159,13 @@ def test_prompts_opt_in_emits_them(harness):
     attrs = dict(span.attributes)
     assert "gen_ai.input.messages" in attrs
     assert "gen_ai.output.messages" in attrs
+    # v0.1.0 requires structured values for JSON-schema attributes on spans:
+    # output messages must be the schema shape, not a bare string. The SDK
+    # stores attribute sequences as tuples, so compare the normalized form.
+    assert attrs["gen_ai.output.messages"] == ({
+        "role": "assistant",
+        "parts": ({"type": "text", "content": "stubbed reply"},),
+    },)
 
 
 def test_cost_includes_cache_and_reasoning_tokens():

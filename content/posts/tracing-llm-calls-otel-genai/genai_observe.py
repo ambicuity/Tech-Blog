@@ -3,7 +3,7 @@
 Emit exactly what the pinned convention snapshot says (see convention.py);
 nothing the spec reserves as Opt-In is recorded unless the caller opts in.
 
-Versions: opentelemetry-sdk 1.45.1, Python 3.12.
+Versions: opentelemetry-sdk 1.45.3, Python 3.12.
 """
 
 from __future__ import annotations
@@ -132,7 +132,14 @@ class GenAIObserver:
                 if value:
                     span.set_attribute(name, value)
             if self._capture_content:
-                span.set_attribute("gen_ai.output.messages", result.text)
+                # v0.1.0 requires structured values for JSON-schema-defined
+                # attributes on spans (the JSON-string fallback is gone), so
+                # emit the message in its schema shape: a list of messages
+                # with role and parts, not a bare string.
+                span.set_attribute("gen_ai.output.messages", [{
+                    "role": "assistant",
+                    "parts": [{"type": "text", "content": result.text}],
+                }])
             # Metric attributes must be scalars: message content rides the
             # span only, never the histogram.
             metric_attrs = {

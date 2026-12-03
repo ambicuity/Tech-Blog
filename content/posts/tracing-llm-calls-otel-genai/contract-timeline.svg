@@ -36,11 +36,11 @@
   <!-- era 3 -->
   <g data-step="3" style="--from-x: 12px">
     <rect x="504" y="36" width="208" height="168" fill="url(#hatch)" class="f-frame"/>
-    <text x="516" y="58" class="f-label">dedicated repo 2026-10-20</text>
+    <text x="516" y="58" class="f-label">dedicated repo · v0.1.0</text>
     <text x="516" y="88" class="f-code">gen_ai.provider.name</text>
     <text x="516" y="108" class="f-small">Required · Development</text>
     <text x="516" y="138" class="f-code">gen_ai.client.inference</text>
-    <text x="516" y="158" class="f-small">0 releases · 668 commits</text>
+    <text x="516" y="158" class="f-small">first release · 2026-11-21</text>
     <text x="516" y="188" class="f-small">current names, still moving</text>
   </g>
 
@@ -62,7 +62,7 @@
   </g>
 
   <line x1="8" y1="322" x2="712" y2="322" class="f-rule"/>
-  <text x="8" y="344" class="f-small">1 Pin the snapshot: emit only names the pinned commit defines.</text>
+  <text x="8" y="344" class="f-small">1 Pin the snapshot: emit only names the pinned release defines.</text>
   <text x="8" y="364" class="f-small">2 Emit new names; never let a legacy name reach a dashboard.</text>
   <text x="8" y="384" class="f-small">3 Map legacy to current at the collector until old instrumentations retire.</text>
 </svg>
