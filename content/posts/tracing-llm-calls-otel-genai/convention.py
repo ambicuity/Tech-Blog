@@ -2,16 +2,18 @@
 
 The conventions live in the dedicated repository
 https://github.com/open-telemetry/semantic-conventions-genai
-(opened 2026-10-20). At that date the repo had zero tagged releases and every
-gen_ai.* signal was marked Development, so "current" means the main-branch
-state on that day. Pin the commit, not the repo: the names move.
+(opened 2026-10-20). The repo shipped its first release, v0.1.0, on
+2026-11-21, so "current" means that release, not main-branch state. Pin the
+release tag, not the repo: the names move.
 
-Snapshot date: 2026-10-20
-Commit: 547934afa90a34298441caf80c43b27255c3a292
+Snapshot date: 2026-11-21
+Release: v0.1.0
+Commit: d0e74ba6c48bcc4ded473b1828a8212f06b23753
 """
 
-CONVENTION_COMMIT = "547934afa90a34298441caf80c43b27255c3a292"
-CONVENTION_SNAPSHOT_DATE = "2026-10-20"
+CONVENTION_RELEASE = "v0.1.0"
+CONVENTION_COMMIT = "d0e74ba6c48bcc4ded473b1828a8212f06b23753"
+CONVENTION_SNAPSHOT_DATE = "2026-11-21"
 
 # Span type for a client-side inference operation, per
 # docs/gen-ai/client-inference.md. Span name SHOULD be
@@ -52,7 +54,9 @@ KNOWN_CURRENT_ATTRS = frozenset({
 })
 
 # Metrics the instrumentation records, per client-inference.md and
-# gen-ai-metrics.md.
+# gen-ai-token-metrics.md (v0.1.0). The usage.* metrics are Counters for
+# aggregate totals; the operation.* histograms are the per-operation
+# distribution added in v0.1.0 to replace gen_ai.client.token.usage.
 KNOWN_CURRENT_METRICS = frozenset({
     "gen_ai.client.inference.duration",
     "gen_ai.client.inference.time_to_first_chunk",
@@ -62,6 +66,8 @@ KNOWN_CURRENT_METRICS = frozenset({
     "gen_ai.client.inference.usage.cache_read.input_tokens",
     "gen_ai.client.inference.usage.cache_write.input_tokens",
     "gen_ai.client.inference.usage.reasoning.output_tokens",
+    "gen_ai.client.inference.operation.input_tokens",
+    "gen_ai.client.inference.operation.output_tokens",
 })
 
 # Legacy names an old instrumentation may still emit, mapped to the name the
