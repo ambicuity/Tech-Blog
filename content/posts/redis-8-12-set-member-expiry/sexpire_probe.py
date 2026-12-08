@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Probe harness for Redis 8.12 set-member expiry (SEXPIRE family).
 
-Standard library only. Talks RESP2 to a real Redis 8.12.0 server started
+Standard library only. Talks RESP2 to a real Redis 8.12.2 server started
 from the release source, and demonstrates every semantic the article
 claims:
 
@@ -34,7 +34,7 @@ import time
 DEFAULT_SERVER = os.environ.get(
     "REDIS_SERVER",
     "/home/hatch/workspace/goals/best-in-the-world-in-tech-ai/"
-    "hidden_files/redis-build/redis-8.12.0/src/redis-server",
+    "hidden_files/redis-build/redis-8.12.2/src/redis-server",
 )
 DEFAULT_PORT = 7777
 
