@@ -2,9 +2,10 @@
 title: "Redis 8.12 Set-Member Expiry: Per-Item TTLs in One Set"
 description: >-
   Redis 8.12 lets each member of a set carry its own TTL, so one set can hold
-  live sessions, a dedup window, or short-lived tags. Measured on 8.12.0:
+  live sessions, a dedup window, or short-lived tags. Measured on 8.12.2:
   semantics, memory, and the three mistakes.
 date: 2026-12-01 15:30:00 +0000
+updated: 2026-12-08 15:10:00 +0000
 author: ritesh
 categories: [Database, Performance]
 tags: [redis, sets, ttl, expiration, caching, sessions, python]
@@ -21,7 +22,7 @@ The first workaround is one key per item: `session:alice` with `EX 3600`, `sessi
 
 The second workaround is a sorted set with the deadline as the score, plus a background job that runs `ZREMRANGEBYSCORE` on a schedule. It works too, but the expiry is only as prompt as the job interval, the job is a new failure mode, and the membership check costs two round trips: one to read the score, one to decide whether the member is still live.
 
-Redis 8.12.0, released 2026-11-22, removes the workaround. Each member of a set can now carry its own TTL, set with `SEXPIRE` and friends, read back with `STTL`, cleared with `SPERSIST`, or attached at insert time with `SADDEX`. This article targets **Redis 8.12.0 and Python 3.12**. Every number below was measured on a Redis 8.12.0 server built from the release source in this run, with the probe harness shipped next to the article (`sexpire_probe.py`, standard library only). Run 8.12.0, not 8.10: the commands do not exist before it.
+Redis 8.12, released 2026-11-22, removes the workaround. Each member of a set can now carry its own TTL, set with `SEXPIRE` and friends, read back with `STTL`, cleared with `SPERSIST`, or attached at insert time with `SADDEX`. This article targets **Redis 8.12.2 and Python 3.12**. Every number below was measured on a Redis 8.12.2 server built from the release source in this run, with the probe harness shipped next to the article (`sexpire_probe.py`, standard library only). Run 8.12.2, not 8.10: the commands do not exist before 8.12. This article was updated on 2026-12-08: Redis 8.12.2, released 2026-12-08, is a SECURITY release that fixes a Sentinel config-injection flaw that could lead to remote code execution, a Lua debugger ACL bypass, commands running as the default user after their user was deleted or its authentication was revoked, and a Vector Sets crash; 8.12.1, released 2026-12-04, fixes a TLS handshake hang above 1024 connections. SEXPIRE behavior is unchanged in both releases, so every measurement below still holds.
 
 > [!NOTE]
 > **In short**
@@ -111,15 +112,15 @@ The rule that follows: do not put per-member TTLs on a set whose value is its co
 
 ## Proving it works
 
-The shipped `test_sexpire.py` runs 23 tests against a real 8.12.0 server, all passing on Python 3.12.3 with pytest 9.2.0:
+The shipped `test_sexpire.py` runs 23 tests against a real 8.12.2 server, all passing on Python 3.12.3 with pytest 9.2.0:
 
 ```console
 $ REDIS_SERVER=/path/to/redis-server python3 -m pytest test_sexpire.py -v
 test_sexpire.py ......................  [100%]
-23 passed in 13.23s
+23 passed in 13.31s
 ```
 
-The tests cover the expiry itself (a member expires while siblings survive), the return codes (`-2`, `-1`, `0`, `1`, `2` for `SEXPIRE`, `STTL`, and `SPERSIST`), the `NX`/`XX`/`GT`/`LT` conditions, `SADDEX` with `MNX` as a dedup window, `SEXPIREAT`/`SEXPIRETIME`, millisecond precision, `SINTERSTORE` copying the nearest expiration, `SMOVE` carrying one, `SCARD` overcounting an unreclaimed member, the `sexpired` event naming the key and not the member, `ZUNION` refusing a set with member expirations, both encoding conversions, an RDB reload preserving member TTLs, and a replica receiving the TTL and dropping the member when it expired. Every test that waits for an expiry polls with a deadline instead of sleeping a fixed time. Run them with `REDIS_SERVER` pointing at your 8.12.0 build; the server tests skip with a clear message when no binary is available.
+The tests cover the expiry itself (a member expires while siblings survive), the return codes (`-2`, `-1`, `0`, `1`, `2` for `SEXPIRE`, `STTL`, and `SPERSIST`), the `NX`/`XX`/`GT`/`LT` conditions, `SADDEX` with `MNX` as a dedup window, `SEXPIREAT`/`SEXPIRETIME`, millisecond precision, `SINTERSTORE` copying the nearest expiration, `SMOVE` carrying one, `SCARD` overcounting an unreclaimed member, the `sexpired` event naming the key and not the member, `ZUNION` refusing a set with member expirations, both encoding conversions, an RDB reload preserving member TTLs, and a replica receiving the TTL and dropping the member when it expired. Every test that waits for an expiry polls with a deadline instead of sleeping a fixed time. Run them with `REDIS_SERVER` pointing at your 8.12.2 build; the server tests skip with a clear message when no binary is available.
 
 ## Operating it
 
@@ -135,7 +136,7 @@ The alternatives, in short: one key per item when the item needs its own events 
 
 ## Checklist
 
-- [ ] Run Redis 8.12.0 or later: the commands do not exist before it.
+- [ ] Run Redis 8.12.2 or later: the commands do not exist before 8.12.
 - [ ] Refresh members with `SEXPIRE`, never with `SADD`.
 - [ ] Read live counts from `SMEMBERS` or `SSCAN`, never from `SCARD` alone.
 - [ ] Subscribe to `sexpired`, not `expired`, and re-read the set: the event names the key, not the member.
@@ -153,4 +154,5 @@ The alternatives, in short: one key per item when the item needs its own events 
 - Redis, [SINTERSTORE](https://redis.io/docs/latest/commands/sinterstore/)
 - Redis, [Keyspace notifications](https://redis.io/docs/latest/develop/pubsub/keyspace-notifications/)
 - Redis, [HEXPIRE](https://redis.io/docs/latest/commands/hexpire/)
-- Redis, [Redis 8.12.0 release](https://github.com/redis/redis/releases/tag/8.12.0)
+- Redis, [Redis 8.12.2 release](https://github.com/redis/redis/releases/tag/8.12.2)
+- Redis, [Redis 8.12.1 release](https://github.com/redis/redis/releases/tag/8.12.1)

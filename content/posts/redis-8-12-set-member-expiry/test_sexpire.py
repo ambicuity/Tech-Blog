@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for Redis 8.12 set-member expiry, run against a real 8.12.0 server.
+"""Tests for Redis 8.12 set-member expiry, run against a real 8.12.2 server.
 
 Build the server from the release source first (see sexpire_probe.py),
 then run:
