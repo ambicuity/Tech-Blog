@@ -4,7 +4,7 @@ description: >-
   Prepared statements now work in PgBouncer transaction mode, and 1.26
   tracks search_path on PostgreSQL 18. What still needs a session, checked.
 date: 2026-10-01 15:00:00 +0000
-updated: 2026-11-12 15:50:00 +0000
+updated: 2026-12-15 15:11:00 +0000
 author: ritesh
 categories: [Database, Reliability]
 tags: [pgbouncer, postgresql, connection-pooling, prepared-statements, transactions]
@@ -17,17 +17,17 @@ cover:
 
 Most teams adopt PgBouncer in transaction mode because a few dozen PostgreSQL connections should serve hundreds of clients, each needing a server only for one transaction. Then the old advice arrives: turn off prepared statements, never use `SET`, expect strange failures nobody can reproduce. Some of that advice was correct in 2020, some is still correct, and mixing the two up is how teams give up pooling benefits they could keep, or ship session-state bugs that appear only under the wrong connection assignment.
 
-This guide separates the two against current versions: PostgreSQL 18.7 (released 2026-11-12) and PgBouncer 1.26.1 (released 2026-10-14). Protocol-level prepared statements have worked in transaction mode since PgBouncer 1.21, on by default since 1.24. PgBouncer 1.26 now tracks `search_path` on PostgreSQL 18, closing another long-standing leak. This article was updated on 2026-10-15: the original version recommended 1.26.0, but 1.26.0 carries an authentication bypass fixed in 1.26.1. This article was updated on 2026-11-12: PostgreSQL 18.7 arrives in a release fixing 52 security vulnerabilities, several rated CVSS 8.8, including CVE-2026-6460 (type confusion after `ALTER ... SET DATA TYPE` executes arbitrary code), CVE-2026-116314 (`pg_restore` executes arbitrary code on unvalidated non-plain archives), and CVE-2026-116317 (`ts_rank_cd()` heap buffer overflow). It also fixes GIN and `pg_trgm` GiST index corruption and disables B-tree deduplication for length-less `bpchar` columns; reindex affected indexes after updating. PostgreSQL 14 reached end of life today (14.25 is its final release), so the "PostgreSQL 14 and later" tracking note below now covers supported majors only. The pooling rules are unchanged: no 18.7 change touches ParameterStatus reporting, `search_path` tracking, or prepared statements. What remains session-only is a short list, and most of it has a transaction-scoped replacement. The code is Python 3.12, standard library only, and ships next to this article with its tests: a checker that classifies features and audits a `pgbouncer.ini`, plus a small model of PgBouncer's prepared-statement tracking reproducing the old failure and the current behaviour.
+This guide separates the two against current versions: PostgreSQL 18.7 (released 2026-11-12) and PgBouncer 1.26.2 (released 2026-12-15). Protocol-level prepared statements have worked in transaction mode since PgBouncer 1.21, on by default since 1.24. PgBouncer 1.26 now tracks `search_path` on PostgreSQL 18, closing another long-standing leak. This article was updated on 2026-10-15: the original version recommended 1.26.0, but 1.26.0 carries an authentication bypass fixed in 1.26.1. This article was updated on 2026-11-12 for PostgreSQL 18.7, a release fixing 52 security vulnerabilities; PostgreSQL 14 reached end of life the same day (14.25 is its final release), so the "PostgreSQL 14 and later" tracking note below now covers supported majors only. This article was updated again on 2026-12-15: PgBouncer 1.26.2 fixes ten CVEs, and the 1.26.1 this article previously told you to run carries all ten flaws, including one that executes a client's packet tail as a different user in transaction mode. The pooling rules are unchanged: no 18.7 or 1.26.2 change touches ParameterStatus reporting, `search_path` tracking, or prepared statements. What remains session-only is a short list, and most of it has a transaction-scoped replacement. The code is Python 3.12, standard library only, and ships next to this article with its tests: a checker that classifies features and audits a `pgbouncer.ini`, plus a small model of PgBouncer's prepared-statement tracking reproducing the old failure and the current behaviour.
 
 > [!NOTE]
 > **In short**
-> - Upgrade to PgBouncer 1.26.1. Versions before 1.26.0 carry three remotely triggerable security fixes, two reachable without authenticating, and 1.26.0 itself carries an authentication bypass fixed in 1.26.1.
+> - Upgrade to PgBouncer 1.26.2, released 2026-12-15. It fixes ten CVEs present in 1.26.1 and earlier, including CVE-2026-145683, where a packet tail in transaction mode can execute as a different user, and CVE-2026-145678, where an expired-password role accepts the literal password `md5`.
 > - Keep protocol-level prepared statements on: `max_prepared_statements` defaults to 200, and PgBouncer re-prepares a statement transparently when a transaction lands on a server that does not have it yet. SQL `PREPARE` is a different feature, still not tracked.
 > - Plain `SET` is still the wrong tool in transaction mode; use `SET LOCAL`, which ends with the transaction. On PostgreSQL 18 with PgBouncer 1.26, `search_path` is now tracked per client, but that covers one parameter, not the pattern.
 > - `LISTEN`, session advisory locks, `WITH HOLD` cursors and temp tables that keep rows across transactions still need a session. Route that work to a session-mode pool or a direct connection instead of abandoning transaction mode for everything.
 > - Every rule here is encoded in [poolcheck.py](poolcheck.py) and proved by [test_poolcheck.py](test_poolcheck.py), so a code review can run the argument instead of trusting it.
 
-## First, run PgBouncer 1.26.1
+## First, run PgBouncer 1.26.2
 
 Pooling rules only matter on a safe version, server as well as pooler: PostgreSQL 18.7 (2026-11-12) ships in a release fixing 52 security vulnerabilities, so upgrade the server too; details are in the update note above. PgBouncer 1.26.0 fixes three security issues:
 
@@ -38,8 +38,18 @@ Pooling rules only matter on a safe version, server as well as pooler: PostgreSQ
 PgBouncer 1.26.1 fixes three more, which is why 1.26.0 is no longer safe to run:
 
 - CVE-2026-107350: PgBouncer 1.17.0 through 1.26.0 processed a second StartupMessage sent during SCRAM authentication to a non-existent database. An attacker who knows the password of one user in `auth_file` could use it to log in as any other SCRAM-authenticated user, including admins and backend superusers; the impersonated user can come from `auth_file` or `auth_query`.
-- CVE-2026-107349: an unauthenticated client could make PgBouncer 1.20.0 through 1.26.0 spin forever on one CPU core, stopping service for all clients, by sending a startup `options` parameter containing an empty option name such as `-c=`. Only exploitable when `ignore_startup_parameters` is non-empty, whether or not it contains `options`.
+- CVE-2026-107349: an unauthenticated client could make PgBouncer 1.20.0 through 1.26.0 spin forever on one CPU core, stopping service for all clients, by sending a startup `options` parameter containing an empty option name such as `-c=`. Only exploitable when `ignore_startup_parameters` is non-empty but does not contain `options`.
 - CVE-2026-107348: an integer overflow in the packet buffer growth logic of PgBouncer 1.21.0 through 1.26.0 could hang PgBouncer in an infinite loop when a client sent a packet header declaring a length above 2^31. Only exploitable when `max_packet_size` is set to 2147483649 or higher; the default of 2147483647 is not affected. Same class of bug as CVE-2026-6668, in a different buffer implementation.
+
+PgBouncer 1.26.2, released 2026-12-15, fixes ten more CVEs, which is why 1.26.1 is no longer safe to run either. The PostgreSQL announcement is blunt: "All users of PgBouncer are advised to upgrade." The ones that matter most for a transaction-mode deployment:
+
+- CVE-2026-145683: in transaction and statement pooling, PgBouncer could release a server connection back to the pool while its client was still forwarding a packet, for example a large `CopyData` message. The rest of that packet went to whichever server connection next reused the slot, including one authenticated as a different user in another database. A client with one valid login could execute SQL as another user. Session mode is not affected, which is no comfort if transaction mode is your default.
+- CVE-2026-145678: when `auth_query` returned a NULL password, PgBouncer 1.6.0 through 1.26.1 stored the string `md5` as that user's password and accepted `md5` as valid. With the default `auth_query` this hits roles whose password has expired; an unauthenticated attacker who knows such a role name could log in as it. It affects `plain`, `md5` and `scram-sha-256` authentication.
+- CVE-2026-145682: with `auth_query`, a client that had already sent the rest of its login could finish logging in while still holding the `auth_user` server connection, so its queries ran with the privileges of `auth_user`. Affects `plain`, `trust`, `cert` and `peer`, not `md5`, `scram-sha-256` or `pam`.
+- CVE-2026-145680: with `auth_type = scram-sha-256`, an empty password was accepted for users whose stored password is empty, including password-less `auth_file` entries and users removed from `auth_file` before a reload.
+- CVE-2026-145681: an out-of-memory error handling a `Parse` message could free prepared-statement data twice when `max_prepared_statements` is enabled, and could return the server connection to the pool with prepared-statement state PgBouncer no longer matched.
+
+The remaining five are narrower but still upgrade-worthy: CVE-2026-145679 (an HBA `ldap` rule checked for replication connections, letting an unauthenticated client log in as any user with no `auth_file` entry), CVE-2026-145684 (use-after-free when a database is killed with a waiting client), CVE-2026-145685 (stack buffer overflow from a malicious backend's long SCRAM nonce), CVE-2026-145686 (an over-long clear-text password could make PgBouncer unresponsive, and crash it when `max_packet_size` is raised above its default), and CVE-2026-145687 (freed-memory read via a large startup message when `log_connections` is on, which is the default). Two non-security fixes ride along: a crash when a database is killed while a client is logging in, and building against OpenSSL 4.0.
 
 1.26 also removes the deprecated online restart (`-R`) takeover, with the `SHOW FDS` and `SUSPEND` admin commands that existed only to support it; the changelog points to rolling restarts with `so_reuseport`, so check your upgrade scripts before rolling the upgrade out.
 
@@ -83,7 +93,7 @@ There is a narrower exception, and 1.26 widened it. PgBouncer tracks the paramet
 
 Read the limits before relying on it. On PostgreSQL before 18, the server does not report `search_path`, so PgBouncer only knows the value from the client's startup packet; a later `SET` is not tracked and can still leak. Additional parameters can be tracked with `track_extra_parameters`, but only parameters PostgreSQL reports. The pattern is unchanged: tracked parameters are a safety net for a defined list, and `SET LOCAL` is the rule for anything set deliberately inside a transaction.
 
-One 1.26.1 change narrows the safety net: `ignore_startup_parameters` now takes precedence over tracked parameters, so `ignore_startup_parameters = search_path` on 1.26.1 restores the 1.25 behaviour of ignoring `search_path`, and a later `SET search_path` is not tracked and can leak again. On 1.26.0 the same setting silently had no effect, because tracking won. If your configuration lists `search_path` there, 1.26.1 honours it, so check the setting when you upgrade rather than assuming tracking still covers it. The checker models this as version-dependent, not tracked.
+One 1.26.1 change narrows the safety net: `ignore_startup_parameters` now takes precedence over tracked parameters, so `ignore_startup_parameters = search_path` on 1.26.1 and later restores the 1.25 behaviour of ignoring `search_path`, and a later `SET search_path` is not tracked and can leak again. On 1.26.0 the same setting silently had no effect, because tracking won. If your configuration lists `search_path` there, 1.26.1 and later honour it, so check the setting when you upgrade rather than assuming tracking still covers it. The checker models this as version-dependent, not tracked.
 
 Related: `server_reset_query` is not used in transaction mode, by design. Setting `server_reset_query_always = 1` forces it anyway, changing non-deterministic breakage into deterministic breakage: clients always lose state after each transaction. The checker flags it as a warning rather than letting it look like a fix.
 
@@ -110,18 +120,18 @@ Notice the shape of the right-hand column: almost every "never" has a transactio
 
 | Failure | What the reader sees | Cause | Fix |
 | :--- | :--- | :--- | :--- |
-| Prepared statement missing | `prepared statement "q1" does not exist`, intermittently | Tracking disabled (`max_prepared_statements = 0`), an old PgBouncer, or SQL-level `PREPARE` | Run 1.26.1 with the default 200; use protocol-level preparation |
+| Prepared statement missing | `prepared statement "q1" does not exist`, intermittently | Tracking disabled (`max_prepared_statements = 0`), an old PgBouncer, or SQL-level `PREPARE` | Run 1.26.2 with the default 200; use protocol-level preparation |
 | Leaked session setting | Wrong schema, locale or resource limits | Plain `SET` survived on a pooled server; on older PostgreSQL, an untracked `search_path` change | `SET LOCAL`; upgrade for tracked `search_path` on PostgreSQL 18, unless `ignore_startup_parameters` lists it |
 | Listener goes silent | `NOTIFY` events never arrive, no error | `LISTEN` registered on a session the client no longer holds | Give the listener its own session-mode or direct connection |
 | Lock that does not lock | Two workers enter a critical section | A session advisory lock was released when the assignment changed | `pg_advisory_xact_lock` inside the transaction that does the work |
 | Cursor or temp data vanishes | `cursor does not exist`, or an empty temp table | State was stored past the transaction boundary | Keep the cursor inside one transaction; use `ON COMMIT DROP` or a real table |
-| Pooler down or stalled for everyone | All clients fail to connect or hang | Pre-1.26.1 PgBouncer exposed to the SCRAM crash, packet-buffer hangs, or the 1.26.0 auth bypass | Upgrade to 1.26.1 |
-| Client authenticated as the wrong user | Audit logs show actions under an admin account the client should not hold | CVE-2026-107350: a second StartupMessage during SCRAM authentication on PgBouncer 1.17.0 through 1.26.0 | Upgrade to 1.26.1; review logs for logins to non-existent databases |
+| Pooler down or stalled for everyone | All clients fail to connect or hang | Pre-1.26.2 PgBouncer exposed to the SCRAM crash, packet-buffer hangs, or the over-long-password hang (CVE-2026-145686) | Upgrade to 1.26.2 |
+| Client authenticated as the wrong user | Audit logs show actions under an admin or `auth_user` account the client should not hold | CVE-2026-145683 (packet tail executed on another user's connection, transaction mode), CVE-2026-145678 (expired-password role accepts `md5`), CVE-2026-145682 (queries as `auth_user`), or CVE-2026-107350 on 1.26.0 and earlier | Upgrade to 1.26.2; review logs for expired-password role logins and queries running as `auth_user` |
 | Stale prepared plan after a migration | `cached plan must not change result type` | A prepared statement kept its old result type after a DDL change | `RECONNECT` on the admin console after the migration |
 
 ## Proving it: the checker and the pool model
 
-Two programs ship with this article. [poolcheck.py](poolcheck.py) holds the rules: `classify_feature()` maps each feature above to `works`, `use_local`, `session_only` or `version_dependent` for a given configuration and PostgreSQL version, and `audit()` turns a parsed `pgbouncer.ini` plus the features an application uses into findings, including the pre-1.26.1 upgrade error. [test_poolcheck.py](test_poolcheck.py) runs 36 tests against it; all pass on Python 3.12.
+Two programs ship with this article. [poolcheck.py](poolcheck.py) holds the rules: `classify_feature()` maps each feature above to `works`, `use_local`, `session_only` or `version_dependent` for a given configuration and PostgreSQL version, and `audit()` turns a parsed `pgbouncer.ini` plus the features an application uses into findings, including the pre-1.26.2 upgrade error. [test_poolcheck.py](test_poolcheck.py) runs 38 tests against it; all pass on Python 3.12.
 
 The second half is a `Pool` model of statement tracking, where each `execute()` call is one transaction on the least-recently-used server. With tracking on, identical SQL from two different clients resolves to one internal name, a statement is parsed once per server and then reused, and evicting it from a server's LRU cache forces exactly one re-prepare on next use:
 
@@ -140,7 +150,7 @@ With tracking disabled, the same model reproduces the production failure determi
 python3 -m pytest test_poolcheck.py -q
 ```
 
-It reproduces assignment, naming, placement and eviction as documented, and does not implement the wire protocol. The version-dependent claims (default 200, the 1.26 tracking list, the six CVEs fixed in 1.26.0 and 1.26.1) are not modelled; they are cited from the changelog and configuration documentation.
+It reproduces assignment, naming, placement and eviction as documented, and does not implement the wire protocol. The version-dependent claims (default 200, the 1.26 tracking list, the sixteen CVEs fixed in 1.26.0, 1.26.1 and 1.26.2) are not modelled; they are cited from the changelog and configuration documentation.
 
 ## Operating it
 
@@ -151,7 +161,7 @@ SHOW POOLS;    -- per pool: clients active and waiting, servers active and idle
 SHOW STATS;    -- per database: queries, transactions, wait time, prepared-statement counters
 SHOW SERVERS;  -- the actual PostgreSQL connections behind the pool
 SHOW CONFIG;   -- confirm pool_mode and max_prepared_statements are what you deployed
-SHOW VERSION;  -- confirm the binary is 1.26.1 or later
+SHOW VERSION;  -- confirm the binary is 1.26.2 or later
 ```
 
 Alert on `cl_waiting` in `SHOW POOLS` (clients queued because every server is busy: either the pool is too small for the transaction rate, or transactions are being held open too long) and on the average wait time in `SHOW STATS` (the same queue, seen as latency). Treat a rising wait queue as a transaction-duration problem first and a pool-size problem second: doubling `default_pool_size` in front of a saturated PostgreSQL moves the queue from PgBouncer to the database, where it is more expensive. Size the pool from server capacity, in the same spirit as sizing [Kubernetes resource requests and limits](/posts/kubernetes-resource-requests-and-limits-masterclass/) from measured use rather than from the number of callers. After any DDL migration that changes a prepared query's result type, run `RECONNECT` and watch the cached-plan error disappear from the log.
@@ -163,12 +173,12 @@ Alert on `cl_waiting` in `SHOW POOLS` (clients queued because every server is bu
 - **Driver or application-side pooling only.** Keeps every feature and avoids a hop, but pools do not compose across processes or languages: ten services with a pool of twenty each are two hundred server connections, and no single place can enforce a global limit. A central PgBouncer in transaction mode is the usual answer once more than one process talks to the same database.
 - **No pooler.** Defensible for one small service against one database. It stops being defensible at the first connection storm, deploy overlap or second service, when teams adopt PgBouncer in a hurry and inherit the folklore this article retires.
 
-My recommendation: transaction mode as the default pool for request traffic on PgBouncer 1.26.1, prepared statements left on, `SET LOCAL` as a lintable rule, and a small session-mode path for listeners, locks that must outlive a transaction, and migrations.
+My recommendation: transaction mode as the default pool for request traffic on PgBouncer 1.26.2, prepared statements left on, `SET LOCAL` as a lintable rule, and a small session-mode path for listeners, locks that must outlive a transaction, and migrations.
 
 ## Checklist
 
-- [ ] PgBouncer is 1.26.1 or later (`SHOW VERSION`); nothing still relies on the removed `-R` online restart.
-- [ ] `ignore_startup_parameters` does not list `search_path` unless the 1.25 behaviour is intended: on 1.26.1 the ignore wins.
+- [ ] PgBouncer is 1.26.2 or later (`SHOW VERSION`); no expired-password role is reachable through the pooler until it is. nothing still relies on the removed `-R` online restart.
+- [ ] `ignore_startup_parameters` does not list `search_path` unless the 1.25 behaviour is intended: on 1.26.1 and later the ignore wins.
 - [ ] `pool_mode = transaction` for request traffic, with a separate session-mode or direct path for listeners and migrations.
 - [ ] `max_prepared_statements` is at or above the number of distinct prepared queries (default 200); drivers keep protocol-level prepared statements enabled.
 - [ ] No SQL-level `PREPARE` in pooled code paths.
@@ -178,8 +188,10 @@ My recommendation: transaction mode as the default pool for request traffic on P
 
 ## References
 
+- PgBouncer, [PgBouncer 1.26.2 released](https://www.pgbouncer.org/2026/12/pgbouncer-1-26-2)
+- PostgreSQL Global Development Group, [PgBouncer 1.26.2 released - Security release](https://www.postgresql.org/about/news/pgbouncer-1262-released-security-release-3491/)
 - PgBouncer, [PgBouncer 1.26.1 released: fixes three CVEs](https://www.pgbouncer.org/2026/10/pgbouncer-1-26-1)
-- PgBouncer, [Changelog (1.26.1 and 1.26.0 security fixes, search_path tracking, prepared-statement defaults)](https://www.pgbouncer.org/changelog.html)
+- PgBouncer, [Changelog (1.26.2, 1.26.1 and 1.26.0 security fixes, search_path tracking, prepared-statement defaults)](https://www.pgbouncer.org/changelog.html)
 - PgBouncer, [Configuration (pool_mode, max_prepared_statements, tracked parameters)](https://www.pgbouncer.org/config.html)
 - PgBouncer, [Features and SQL feature map for pooling modes](https://www.pgbouncer.org/features.html)
 - PgBouncer, [Usage and the admin console](https://www.pgbouncer.org/usage.html)

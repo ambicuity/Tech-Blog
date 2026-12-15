@@ -1,6 +1,6 @@
 """Check a PgBouncer setup for transaction-pooling mistakes.
 
-Targets PgBouncer 1.26.1 and PostgreSQL 18. The module does two jobs:
+Targets PgBouncer 1.26.2 and PostgreSQL 18. The module does two jobs:
 
 1. classify_feature() / audit() apply the documented pooling rules to the
    features an application uses and to a parsed pgbouncer.ini, and report
@@ -29,7 +29,8 @@ PREPARED_DEFAULT_ON_SINCE = (1, 24)  # max_prepared_statements defaults to 200
 SEARCH_PATH_TRACKED_SINCE = (1, 26)  # search_path tracked on PostgreSQL 18+
 IGNORE_BEATS_TRACKING_SINCE = (1, 26, 1)  # ignore_startup_parameters beats tracked parameters
 PREVIOUS_SECURITY_FIX_VERSION = (1, 26, 0)  # CVE-2026-19888, CVE-2026-6668, CVE-2026-6669
-SECURITY_FIX_VERSION = (1, 26, 1)   # ... plus CVE-2026-107350, CVE-2026-107349, CVE-2026-107348
+SECURITY_FIX_1261 = (1, 26, 1)  # ... plus CVE-2026-107350, CVE-2026-107349, CVE-2026-107348
+SECURITY_FIX_VERSION = (1, 26, 2)  # ... plus CVE-2026-145678 through CVE-2026-145687
 
 
 def parse_version(text: str) -> tuple[int, ...]:
@@ -51,10 +52,10 @@ class Config:
     server_reset_query_always: int = 0
     track_extra_parameters: tuple[str, ...] = ()
     ignore_startup_parameters: tuple[str, ...] = ()
-    version: tuple[int, ...] = (1, 26, 1)
+    version: tuple[int, ...] = (1, 26, 2)
 
 
-def load_config(text: str, version: str = "1.26.1") -> Config:
+def load_config(text: str, version: str = "1.26.2") -> Config:
     """Parse the [pgbouncer] section of an ini file (the subset we check).
 
     Only simple ``key = value`` lines are read; per-database and per-user
@@ -183,14 +184,23 @@ def audit(config: Config, features_used: list[str], pg_version: int = 18) -> lis
             "error", "upgrade-pgbouncer",
             "PgBouncer before 1.26.0 is exposed to CVE-2026-19888 (unauthenticated "
             "SCRAM crash), CVE-2026-6668 (packet-buffer hang) and CVE-2026-6669 "
-            "(unbounded SCRAM iterations). Upgrade to 1.26.1 or later: 1.26.0 itself "
-            "is exposed to the CVE-2026-107350 authentication bypass."))
-    elif config.version < SECURITY_FIX_VERSION:
+            "(unbounded SCRAM iterations). Upgrade to 1.26.2 or later: 1.26.0 is "
+            "exposed to the CVE-2026-107350 authentication bypass and 1.26.1 to "
+            "CVE-2026-145683, packet data executed as a different user."))
+    elif config.version < SECURITY_FIX_1261:
         findings.append(Finding(
             "error", "upgrade-pgbouncer",
             "PgBouncer 1.26.0 is exposed to CVE-2026-107350 (authentication bypass, "
             "1.17.0-1.26.0), CVE-2026-107349 (unauthenticated infinite loop) and "
-            "CVE-2026-107348 (packet-buffer infinite loop). Upgrade to 1.26.1 or later."))
+            "CVE-2026-107348 (packet-buffer infinite loop). Upgrade to 1.26.2 or later."))
+    elif config.version < SECURITY_FIX_VERSION:
+        findings.append(Finding(
+            "error", "upgrade-pgbouncer",
+            "PgBouncer 1.26.1 is exposed to ten CVEs fixed in 1.26.2, including "
+            "CVE-2026-145683 (in transaction pooling, packet data can execute as a "
+            "different user), CVE-2026-145678 (an expired-password role accepts the "
+            "literal password md5) and CVE-2026-145682 (queries run with the "
+            "privileges of auth_user). Upgrade to 1.26.2 or later."))
     if config.pool_mode == "transaction":
         if config.max_prepared_statements == 0 and "protocol_prepared_statement" in features_used:
             findings.append(Finding(
