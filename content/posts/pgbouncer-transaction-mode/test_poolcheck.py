@@ -4,9 +4,11 @@ import pytest
 import poolcheck as pc
 
 TXN = pc.Config(pool_mode="transaction", max_prepared_statements=200,
-                version=(1, 26, 1))
+                version=(1, 26, 2))
 TXN_NO_TRACKING = pc.Config(pool_mode="transaction", max_prepared_statements=0,
-                            version=(1, 26, 1))
+                            version=(1, 26, 2))
+V1261 = pc.Config(pool_mode="transaction", max_prepared_statements=200,
+                  version=(1, 26, 1))
 V1260 = pc.Config(pool_mode="transaction", max_prepared_statements=200,
                   version=(1, 26, 0))
 OLD = pc.Config(pool_mode="transaction", max_prepared_statements=200,
@@ -125,13 +127,27 @@ def test_audit_flags_old_version_for_cves():
     findings = pc.audit(OLD, [])
     assert any(f.rule == "upgrade-pgbouncer" and f.severity == "error" for f in findings)
     assert "CVE-2026-19888" in findings[0].message
-    assert "1.26.1" in findings[0].message
+    assert "1.26.2" in findings[0].message
 
 
 def test_audit_flags_1260_for_auth_bypass():
     findings = pc.audit(V1260, [])
     assert any(f.rule == "upgrade-pgbouncer" and f.severity == "error" for f in findings)
     assert "CVE-2026-107350" in findings[0].message
+
+
+def test_audit_flags_1261_for_cross_user_packet_cve():
+    findings = pc.audit(V1261, [])
+    assert any(f.rule == "upgrade-pgbouncer" and f.severity == "error"
+               for f in findings)
+    assert "CVE-2026-145683" in findings[0].message
+    assert "CVE-2026-145678" in findings[0].message
+    assert "1.26.2" in findings[0].message
+
+
+def test_load_config_defaults_to_current_version():
+    assert pc.load_config(INI).version == (1, 26, 2)
+    assert pc.Config().version == (1, 26, 2)
 
 
 def test_audit_clean_for_current_config():
@@ -148,7 +164,7 @@ def test_audit_flags_tracking_off_and_session_only_use():
 
 def test_audit_warns_on_plain_set_and_reset_always():
     cfg = pc.Config(pool_mode="transaction", server_reset_query_always=1,
-                    version=(1, 26, 1))
+                    version=(1, 26, 2))
     rules = {f.rule for f in pc.audit(cfg, ["set"])}
     assert "reset-query-always" in rules
     assert "use-local:set" in rules
@@ -156,7 +172,7 @@ def test_audit_warns_on_plain_set_and_reset_always():
 
 def test_audit_warns_when_pool_exceeds_client_cap():
     cfg = pc.Config(pool_mode="transaction", default_pool_size=50,
-                    max_client_conn=20, version=(1, 26, 1))
+                    max_client_conn=20, version=(1, 26, 2))
     assert any(f.rule == "pool-larger-than-clients" for f in pc.audit(cfg, []))
 
 
