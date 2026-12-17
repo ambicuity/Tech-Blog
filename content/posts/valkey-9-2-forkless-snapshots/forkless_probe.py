@@ -2,7 +2,7 @@
 """Measure Valkey 9.2 forkless vs fork BGSAVE behaviour on a real server.
 
 Stdlib only. Starts a real ``valkey-server`` subprocess (built from the
-Valkey 9.2.1 source), loads a dataset, runs BGSAVE under a write load, and
+Valkey 9.2.2 source), loads a dataset, runs BGSAVE under a write load, and
 reports what the machine actually paid:
 
 * ``rss``      -- peak extra memory (sum of Pss over the server process
