@@ -1,6 +1,6 @@
 """Tests for the Valkey 9.2 forkless-snapshot article.
 
-Run from the article folder against a real Valkey 9.2.1 build::
+Run from the article folder against a real Valkey 9.2.2 build::
 
     VALKEY_SERVER=/path/to/valkey-server python3 -m pytest test_forkless.py -v
 
@@ -10,7 +10,7 @@ tests (RESP parsing, INFO parsing) always run. All tests that need a
 server start their own instance on port 6390 with a throwaway directory
 and shut it down with SHUTDOWN NOSAVE.
 
-Versions: Valkey 9.2.1, Python 3.12.3, pytest 9.2.0.
+Versions: Valkey 9.2.2, Python 3.12.3, pytest 9.2.0.
 """
 
 import os
@@ -170,7 +170,7 @@ def test_snapshot_roundtrip_forkless():
 def test_forkless_peak_memory_below_fork():
     """Same dataset, same write load: the forkless save's peak extra
     memory is less than half the fork save's. (Measured at 100k x 1 KiB
-    keys: 1.1 MB vs 52.7 MB mean.)"""
+    keys: 1.0 MB vs 48.3 MB mean.)"""
     peaks = {}
     for forkless in (False, True):
         with tempfile.TemporaryDirectory(prefix="valkey-test-") as workdir:
@@ -191,7 +191,7 @@ def test_forkless_peak_memory_below_fork():
 @needs_server
 def test_large_write_latency_bounded_during_forkless_save():
     """Writes to large (256 KiB) keys during a forkless save stay bounded:
-    p99 under 10 ms. (Measured p99 2.2-2.6 ms at 50k keys.)"""
+    p99 under 10 ms. (Measured p99 about 2.4 ms at 50k keys.)"""
     with tempfile.TemporaryDirectory(prefix="valkey-test-") as workdir:
         with Server(SERVER, PORT, workdir, True) as server:
             client = server.client()
@@ -228,3 +228,38 @@ def test_infrastructure_overhead_per_key():
                     client.close()
     per_key = (measured["on"] - measured["off"]) / 100000
     assert 4.0 <= per_key <= 16.0, per_key
+
+
+@needs_server
+def test_move_copy_during_forkless_save_roundtrip():
+    """Regression guard for the 9.2.2 forkless fix: keys created after a
+    forkless save starts and then moved with MOVE/COPY during the save
+    could make 9.2.1 write an RDB that does not load. The save must
+    report ok and the RDB must load on restart with the original
+    dataset intact. (Keys created mid-save may or may not be in the
+    snapshot; that is not asserted.)"""
+    with tempfile.TemporaryDirectory(prefix="valkey-test-") as workdir:
+        with Server(SERVER, PORT, workdir, True) as server:
+            client = server.client()
+            try:
+                load_dataset(client, 100000, 1024, seed=1)
+                client.execute("BGSAVE")
+                # These run while the forkless save is in progress: the
+                # dataset is large enough that the save takes ~0.6s.
+                client.execute("SET", "newkey", "v" * 64)
+                client.execute("COPY", "newkey", "copied")
+                client.execute("MOVE", "copied", "1")
+                client.execute("SET", "k:1", "recreated")
+                client.execute("COPY", "k:1", "k:1-copy")
+                final = wait_bgsave_done(client)
+                assert final["rdb_last_bgsave_type"] == "forkless"
+                assert final["rdb_last_bgsave_status"] == "ok"
+            finally:
+                client.close()
+        with Server(SERVER, PORT, workdir, True) as server:
+            client = server.client()
+            try:
+                assert client.execute("DBSIZE") >= 100000
+                assert client.execute("GET", "k:42") == b"v" * 1024
+            finally:
+                client.close()
