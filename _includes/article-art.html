@@ -1,0 +1,50 @@
+{%- assign scene = include.scene -%}
+{%- capture description -%}
+  {{- scene.nodes[0][1] }} → {{ scene.nodes[1][1] }}
+  {%- if scene.converge %} ← {% else %} → {% endif -%}
+  {{ scene.nodes[2][1] -}}
+  {%- if scene.loop %} → {{ scene.nodes[0][1] }}{% endif -%}
+{%- endcapture -%}
+{%- if include.card -%}
+<figure class="scene scene--{{ scene.tone }} post-card__art" aria-hidden="true">
+{%- else -%}
+<figure class="scene scene--{{ scene.tone }} figure" data-timeline>
+{%- endif %}
+  <svg class="scene__drawing{% unless include.card %} figure__svg{% endunless %}" viewBox="0 {% if scene.loop %}-24 600 218{% else %}0 600 194{% endif %}" focusable="false"
+    {% unless include.card %}role="img" aria-label="{{ description | escape }}"{% endunless %}>
+    <g stroke="currentColor" stroke-width="2" fill="none" opacity=".24">
+      <path d="M0 68h20l20 20h520l20-20h20M0 110h600M0 150h24l23-23h506l23 23h24"/>
+      <path stroke-dasharray="2 7" d="M16 34h568M16 144h568"/>
+    </g>
+    {% if scene.loop %}
+      <g class="scene__return" fill="none" stroke="currentColor" stroke-width="3"{% unless include.card %} data-step="3"{% endunless %}>
+        <path d="M500 17V-9H100V17m-9-9 9 9 9-9" pathLength="1"/>
+      </g>
+    {% endif %}
+    {% for node in scene.nodes %}
+      {% assign phase = forloop.index0 %}
+      {% assign link_phase = phase %}
+      {% if scene.converge %}
+        {%- comment -%}Both inputs are visible before their shared output.{%- endcomment -%}
+        {% assign link_phase = 1 %}
+        {% assign phase = 0 %}
+        {% if forloop.index == 2 %}{% assign phase = 2 %}{% endif %}
+      {% endif %}
+      <g transform="translate({{ forloop.index0 | times: 200 | plus: 100 }} 78)">
+        {% unless forloop.first %}
+          <g{% if scene.converge and forloop.last %} transform="translate(-200 0) scale(-1 1)"{% endif %}>
+            <g class="scene__link"{% unless include.card %} data-step="{{ link_phase }}"{% endunless %}>
+              <path stroke="currentColor" stroke-width="4" fill="none" d="M-134 25h66m-10-10 10 10-10 10"/>
+              <rect class="scene__packet" x="-133" y="20" width="10" height="10" rx="2" fill="currentColor"/>
+            </g>
+          </g>
+        {% endunless %}
+        <g class="scene__node"{% unless include.card or phase == 0 %} data-step="{{ phase }}"{% endunless %}>
+          {% assign symbol = node[0] %}{% include article-node.html kind=symbol %}
+        </g>
+        <text text-anchor="middle" y="96">{{ node[1] | escape }}</text>
+      </g>
+    {% endfor %}
+  </svg>
+  {% unless include.card %}<figcaption>{{ scene.caption | escape }}</figcaption>{% endunless %}
+</figure>

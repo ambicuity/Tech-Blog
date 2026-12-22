@@ -204,3 +204,94 @@
     transition: none;
   }
 }
+
+// Article covers share the figure player. Cards use a static, decorative preview.
+.scene {
+  --ink: var(--accent);
+  --paper: var(--surface);
+  --plate: color-mix(in srgb, var(--ink) 32%, var(--paper));
+  --wash: color-mix(in srgb, var(--ink) 10%, var(--paper));
+
+  &--violet { --ink: var(--fig-4); }
+  &--teal { --ink: light-dark(#087774, #66ddd4); }
+  &--amber { --ink: var(--fig-2); }
+
+  &.figure {
+    margin: var(--sp-5) 0 0;
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+
+    figcaption {
+      grid-area: 2 / 1;
+      margin: 0;
+      padding: 12px 16px;
+      color: var(--text-secondary);
+    }
+
+    .figure__controls {
+      grid-area: 2 / 2;
+      margin: 0 12px 0 0;
+    }
+    .figure__button { min-height: 36px; min-width: 76px; }
+  }
+
+  &__drawing {
+    grid-column: 1 / -1;
+    color: var(--ink);
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    display: block;
+    background-color: var(--wash);
+    background-image: radial-gradient(color-mix(in srgb, currentColor 14%, transparent) 1px, transparent 1px);
+    background-size: 16px 16px;
+    padding-block: 14px;
+
+    text {
+      fill: var(--text);
+      font: 600 21px var(--font-mono);
+      letter-spacing: 0;
+    }
+  }
+
+  &__node { --from-y: -12px; }
+  &__link { --from-x: -12px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene.is-running {
+    .scene__node.is-on { transition-delay: 450ms; }
+    .scene__link.is-on .scene__packet { animation: deliver 650ms ease-in-out; }
+  }
+
+  .post-card:is(:hover, :focus-within) {
+    .scene__packet { animation: deliver 700ms ease-in-out; }
+    .scene__drawing > g:last-child .scene__packet { animation-delay: 700ms; }
+  }
+}
+
+@keyframes deliver {
+  0% { transform: translateX(0); }
+  80% { opacity: 1; }
+  100% { transform: translateX(55px); opacity: 0; }
+}
+
+@media print {
+  .scene .figure__controls { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scene.is-running .scene__return.is-on path {
+    stroke-dasharray: 1;
+    animation: trace-loop 850ms ease-out;
+  }
+}
+
+@keyframes trace-loop {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

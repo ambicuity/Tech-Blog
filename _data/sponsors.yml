@@ -1,0 +1,34 @@
+- name: New Grad Jobs
+  url: https://jobs.riteshrana.engineer/
+  logo: jobs.svg
+  header: true
+  description: Entry-level jobs
+
+- name: Retrohandheld
+  url: https://retrohandheld.riteshrana.engineer/
+  logo: retrohandheld.svg
+  header: true
+  description: Handheld guides
+
+- name: WhatsMyIP
+  url: https://whatsmyip.riteshrana.engineer/
+  logo: whatsmyip.png
+  header: true
+  description: Network tools
+
+- name: Tailr
+  url: https://tailr.uk/
+  logo: tailr-mark.svg
+  description: Résumé tailoring
+
+- name: ExpertEdge
+  url: https://www.expertedge.org/roles/devops-engineer?utm_source=riteshrana&utm_medium=newsletter&utm_campaign=team-partner
+  logo: expertedge-mark.svg
+  description: DevOps courses
+
+- name: Utilio
+  url: https://utilio.riteshrana.engineer/
+  logo: utilio.webp
+  tile: true
+  header: true
+  description: Browser tools

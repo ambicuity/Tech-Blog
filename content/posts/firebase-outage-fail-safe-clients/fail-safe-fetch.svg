@@ -24,27 +24,33 @@
   <line x1="467" y1="116" x2="467" y2="90" class="f-dashed"/>
   <text x="480" y="120" class="f-small">the 2026-09-28 bug lived here</text>
 
-  <text x="8" y="168" class="f-title">Fail-safe fetch: validate, then trust</text>
-  <rect x="8" y="196" width="130" height="46" class="f-box"/>
-  <text x="73" y="224" class="f-code f-middle">payload</text>
-  <line x1="138" y1="219" x2="170" y2="219" class="f-line" marker-end="url(#arrow)"/>
-  <rect x="170" y="196" width="200" height="46" class="f-box"/>
-  <text x="270" y="224" class="f-code f-middle">validate every flag</text>
+  <g data-step="1">
+    <text x="8" y="168" class="f-title">Fail-safe fetch: validate, then trust</text>
+    <rect x="8" y="196" width="130" height="46" class="f-box"/>
+    <text x="73" y="224" class="f-code f-middle">payload</text>
+    <line x1="138" y1="219" x2="170" y2="219" class="f-line" marker-end="url(#arrow)"/>
+    <rect x="170" y="196" width="200" height="46" class="f-box"/>
+    <text x="270" y="224" class="f-code f-middle">validate every flag</text>
+  </g>
 
-  <line x1="370" y1="210" x2="410" y2="210" class="f-line" marker-end="url(#arrow)"/>
-  <path d="M370 232 L390 232 L390 281 L410 281" class="f-line" marker-end="url(#arrow)"/>
+  <g data-step="2">
+    <line x1="370" y1="210" x2="410" y2="210" class="f-line" marker-end="url(#arrow)"/>
+    <path d="M370 232 L390 232 L390 281 L410 281" class="f-line" marker-end="url(#arrow)"/>
 
-  <rect x="410" y="188" width="130" height="46" class="f-a1"/>
-  <text x="475" y="216" class="f-code f-middle">apply value</text>
-  <rect x="410" y="258" width="130" height="46" class="f-a3"/>
-  <text x="475" y="286" class="f-code f-middle">ignore flag</text>
+    <rect x="410" y="188" width="130" height="46" class="f-a1"/>
+    <text x="475" y="216" class="f-code f-middle">apply value</text>
+    <rect x="410" y="258" width="130" height="46" class="f-a3"/>
+    <text x="475" y="286" class="f-code f-middle">ignore flag</text>
 
-  <line x1="540" y1="211" x2="572" y2="211" class="f-line" marker-end="url(#arrow)"/>
-  <text x="578" y="215" class="f-code">flag updated</text>
-  <line x1="540" y1="281" x2="572" y2="281" class="f-line" marker-end="url(#arrow)"/>
-  <text x="578" y="285" class="f-code">cached value kept</text>
+    <line x1="540" y1="211" x2="572" y2="211" class="f-line" marker-end="url(#arrow)"/>
+    <text x="578" y="215" class="f-code">flag updated</text>
+    <line x1="540" y1="281" x2="572" y2="281" class="f-line" marker-end="url(#arrow)"/>
+    <text x="578" y="285" class="f-code">cached value kept</text>
+  </g>
 
-  <line x1="8" y1="330" x2="712" y2="330" class="f-rule"/>
-  <text x="8" y="352" class="f-small">1 validate every key: empty or non-string names rejected; unknown flags ignored</text>
-  <text x="8" y="370" class="f-small">2 validate every value: wrong type, missing flag, or out-of-cohort keeps the cached value</text>
+  <g data-step="3">
+    <line x1="8" y1="330" x2="712" y2="330" class="f-rule"/>
+    <text x="8" y="352" class="f-small">1 validate every key: empty or non-string names rejected; unknown flags ignored</text>
+    <text x="8" y="370" class="f-small">2 validate every value: wrong type, missing flag, or out-of-cohort keeps the cached value</text>
+  </g>
 </svg>

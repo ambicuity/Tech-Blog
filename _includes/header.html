@@ -1,11 +1,35 @@
 {%- comment -%} Site header: brand, primary navigation, search, theme, mobile menu. {%- endcomment -%}
 <header class="site-header">
+  {%- assign published = site.posts | where_exp: "post", "post.hidden != true" -%}
+  {%- assign topics = 0 -%}
+  {%- for category in site.data.taxonomy.categories -%}
+    {%- if site.categories[category.name].size > 0 -%}
+      {%- assign topics = topics | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign header_sites = site.data.sponsors | where: "header", true -%}
+  <nav class="publication-stats" aria-label="Explore the blog">
+    <a href="{{ '/tabs/archives/' | relative_url }}">
+      {% include icon.html name="book" %}
+      {{ published.size }} article{% unless published.size == 1 %}s{% endunless %}
+    </a>
+    <a href="{{ '/tabs/categories/' | relative_url }}">
+      {% include icon.html name="layers" %}
+      {{ topics }} topic{% unless topics == 1 %}s{% endunless %}
+    </a>
+    <div class="network-links">
+      {% for item in header_sites %}
+      <a href="{{ item.url | escape }}" title="{{ item.name | escape }}" target="_blank" rel="noopener noreferrer">
+        <img{% if item.tile %} class="logo-tile"{% endif %} src="{{ item.logo | prepend: '/assets/img/sponsors/' | relative_url }}" width="22" height="22" alt="{{ item.name | escape }}">
+      </a>
+      {% endfor %}
+    </div>
+  </nav>
   <div class="container site-header__inner">
     <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }} — home">
-      <span class="brand__mark" aria-hidden="true">rr</span>
+      <span class="brand__mark" aria-hidden="true">&gt;_</span>
       <span class="brand__text">
         <span class="brand__name">Ritesh Rana</span>
-        <span class="brand__sub">Engineering notes</span>
       </span>
     </a>
 
@@ -23,10 +47,7 @@
     </nav>
 
     <div class="header-actions">
-      <button type="button" class="search-trigger" data-search-open aria-keyshortcuts="Control+K Meta+K" hidden>
-        {% include icon.html name="search" %}<span>Search articles…</span><kbd data-shortcut-key>Ctrl K</kbd>
-      </button>
-      <button type="button" class="icon-btn search-trigger-mobile" data-search-open aria-label="Search" hidden>
+      <button type="button" class="icon-btn search-trigger" data-search-open aria-label="Search articles" aria-keyshortcuts="Control+K Meta+K" title="Search (⌘K / Ctrl K)" hidden>
         {% include icon.html name="search" %}
       </button>
       <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="Toggle color theme" hidden>

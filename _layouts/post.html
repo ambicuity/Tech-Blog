@@ -26,7 +26,15 @@ layout: default
           {% include post-meta.html updated=true %}
         </div>
       </div>
-      {%- if page.cover_url %}
+      {%- assign share_url = page.url | absolute_url -%}
+      {%- if site.url contains "localhost" or site.url contains "127.0.0.1" -%}
+        {%- assign share_url = page.url | relative_url | prepend: "https://blog.riteshrana.engineer" -%}
+      {%- endif -%}
+      {% include article-share.html %}
+      {%- assign artwork = site.data.article_art[page.url] -%}
+      {%- if artwork %}
+        {% include article-art.html scene=artwork %}
+      {%- elsif page.cover_url %}
       <figure class="article-head__cover">
         <img src="{{ page.cover_url | relative_url }}" alt="{{ page.cover.alt | escape }}" width="1200" height="630" fetchpriority="high" decoding="async">
       </figure>
@@ -42,6 +50,7 @@ layout: default
     {%- endif %}
     <div class="article-body__main">
       {%- if _toc.size > 1 %}{% include toc.html html=content variant="inline" %}{% endif %}
+      {% include article-share.html rail=true %}
       <div class="prose" data-prose>
         {%- if page.scenario == "illustrative" %}{% include scenario-note.html %}{% endif %}
         {{ content }}
@@ -59,6 +68,7 @@ layout: default
         </div>
         {%- endif %}
         <div class="article-foot__actions">
+          <a class="btn btn--primary" href="{{ '/newsletter/' | relative_url }}">{% include icon.html name="mail" %} Subscribe</a>
           <a class="btn btn--ghost" href="{{ site.contact.repo }}/blob/main/{{ page.path }}" rel="noopener">{% include icon.html name="github" %} View source</a>
           <a class="btn btn--ghost" href="#main">{% include icon.html name="arrow-up" %} Back to top</a>
         </div>
@@ -68,10 +78,9 @@ layout: default
     </div>
   </div>
 </article>
-
 <div class="container article-after">
+  {% include sponsors.html %}
   {% include related-posts.html %}
-  {% include course-link.html %}
-  {% include newsletter-cta.html id="post-subscribe" %}
   {% include comments.html %}
 </div>
+<script src="{{ '/assets/js/share.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

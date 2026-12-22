@@ -1,0 +1,54 @@
+{% assign tools = site.data.resources.items %}
+{% assign categories = site.data.resources.groups %}
+<div class="directory" data-directory>
+  <form class="directory__controls" hidden role="search" aria-label="Filter developer resources">
+    <div class="directory__fields">
+      <label class="directory__search">{% include icon.html name="search" %}<input type="search" name="q" aria-label="Search tools" placeholder="Search tools or use cases…" /></label>
+      <select name="category" aria-label="Category">
+        <option value="">All {{ categories.size }} categories</option>
+        {% for category in categories %}<option value="{{ category.id }}">{{ category.title | escape }}</option>{% endfor %}
+      </select>
+      <select name="plan" aria-label="Plan type">
+        <option value="">All plans</option>
+        <option value="free_forever">Free</option>
+        <option value="free_tier">Free tier</option>
+        <option value="open_source">Open source</option>
+        <option value="free_trial">Trial</option>
+      </select>
+    </div>
+    <div class="directory__filters">
+      <label><input type="checkbox" name="picks" /> Top picks</label>
+      <label><input type="checkbox" name="nocard" /> No credit card</label>
+      <label><input type="checkbox" name="commercial" /> Commercial use</label>
+      <label><input type="checkbox" name="host" /> Self-hostable</label>
+    </div>
+  </form>
+  <div class="directory__status">
+    <span role="status" aria-atomic="true">{{ tools.size }} listings across {{ categories.size }} categories</span>
+    <div class="directory__actions">
+      <button type="button" data-clear hidden>Clear filters</button>
+      <button type="button" data-expand hidden>Show all terms</button>
+    </div>
+  </div>
+  <p class="directory__empty" hidden>No tools match. Try another keyword or clear the filters.</p>
+  {% for category in categories %}
+  {% assign entries = tools | where: "group", category.id %}
+  <section class="directory__group" id="{{ category.id }}" aria-labelledby="title-{{ category.id }}">
+    <h2 id="title-{{ category.id }}">{% include icon.html name=category.icon %}{{ category.title | escape }} <span>{{ entries.size }}</span></h2>
+    <div class="directory__grid">
+      {% for tool in entries %}{% include resource-card.html item=tool %}{% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+  <div class="directory__notes">
+    <h2>About the directory</h2>
+    <details><summary>How do the filters work?</summary><p>Filters apply together. Self-hostable means you can run the full tool yourself. Commercial use and payment filters exclude plans with unclear terms. Some tools also appear as self-hosted alternatives.</p></details>
+    <details><summary>Can a free plan incur charges?</summary><p>Some providers pause service at the limit. Others charge for extra usage when billing is enabled. Check current pricing and set a spending cap where available. Self-hosting can still involve infrastructure costs.</p></details>
+    <details><summary>Retired or unconfirmed offers</summary>
+      {% for old in site.data.resources.removed %}
+      <p><strong>{% if old.url %}<a href="{{ old.url | escape }}">{{ old.name | escape }}</a>{% else %}{{ old.name | escape }}{% endif %}</strong> · {{ old.date }}<br />{{ old.why_removed | escape }}</p>
+      {% endfor %}
+    </details>
+    <a href="https://github.com/ambicuity/Tech-Blog/issues/new?template=submit-tool.yml">Suggest a tool or report a change {% include icon.html name="arrow-up-right" %}</a>
+  </div>
+</div>

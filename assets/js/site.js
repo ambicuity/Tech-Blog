@@ -372,43 +372,85 @@
   }
 
   function initResourceFilter() {
-    const controls = $("[data-resource-controls]");
-    if (!controls) return;
-    reveal([controls]);
-    const input = $("[data-resource-filter]", controls);
-    const status = $("[data-resource-status]", controls);
-    const empty = $("[data-resource-empty]");
-    const tierChecks = $$("[data-tier-filter]", controls);
-    const cardChecks = $$("[data-card-filter]", controls);
-    const commercialChecks = $$("[data-commercial-filter]", controls);
-    const selfHostChecks = $$("[data-selfhost-filter]", controls);
-    const apply = () => {
-      const q = normalize(input.value);
-      const tiers = tierChecks.filter((c) => c.checked).map((c) => c.dataset.tierFilter);
-      const cards = cardChecks.filter((c) => c.checked).map((c) => c.dataset.cardFilter);
-      const commercials = commercialChecks.filter((c) => c.checked).map((c) => c.dataset.commercialFilter);
-      const selfHosts = selfHostChecks.filter((c) => c.checked).map((c) => c.dataset.selfhostFilter);
-      let shown = 0;
-      $$("[data-filter-group]").forEach((group) => {
-        let n = 0;
-        $$("[data-filter-item]", group).forEach((item) => {
-          const text = item.dataset.filterText.includes(q);
-          const tier = !tiers.length || tiers.includes(item.dataset.tier);
-          const card = !cards.length || cards.includes(item.dataset.card);
-          const commercial = !commercials.length || commercials.includes(item.dataset.commercial);
-          const selfHost = !selfHosts.length || (selfHosts.includes("yes") && (item.dataset.selfHost === "yes" || item.dataset.selfHost === "partial"));
-          const match = (!q || text) && tier && card && commercial && selfHost;
-          item.parentElement.hidden = !match;
-          if (match) n += 1;
-        });
-        group.hidden = n === 0;
-        shown += n;
-      });
-      if (empty) empty.hidden = shown !== 0;
-      status.textContent = `${shown} ${shown === 1 ? "resource" : "resources"} shown`;
-    };
-    input.addEventListener("input", apply);
-    [...tierChecks, ...cardChecks, ...commercialChecks, ...selfHostChecks].forEach((c) => c.addEventListener("change", apply));
+    const directory = $("[data-directory]");
+    if (!directory) return;
+    const form = $("form", directory);
+    const { q, category, plan } = form.elements;
+    const checks = $$("input[type=checkbox]", form);
+    const clear = $("[data-clear]", directory);
+    const expand = $("[data-expand]", directory);
+    const terms = $$(".tool details", directory);
+    expand.addEventListener("click", () => {
+      const open = !terms.every(item => item.open);
+      for (const item of terms) item.open = open;
+    });
+    directory.addEventListener("toggle", event => {
+      if (event.target.matches(".tool details")) {
+        expand.textContent = terms.every(item => item.open) ? "Collapse all terms" : "Show all terms";
+      }
+    }, true);
+    const groups = $$(".directory__group", directory).map(section => ({
+      section,
+      count: $("h2 span", section),
+      tools: $$(".tool", section).map(card => ({
+        card,
+        text: normalize([$("h2", section), ...$$("h3, :scope > p", card)]
+          .map(el => el.textContent).join(" "))
+      }))
+    }));
+
+    function apply() {
+      const words = normalize(q.value).split(/\s+/);
+      const flags = checks.filter(input => input.checked);
+      let total = 0;
+      let visible = 0;
+      for (const { section, count, tools } of groups) {
+        let matches = 0;
+        for (const { card, text } of tools) {
+          card.hidden = (category.value && category.value !== section.id) ||
+            (plan.value && plan.value !== card.dataset.plan) ||
+            flags.some(input => card.dataset[input.name] !== "yes") ||
+            !words.every(word => text.includes(word));
+          if (!card.hidden) matches++;
+        }
+        section.hidden = !matches;
+        count.textContent = matches;
+        if (matches) visible++;
+        total += matches;
+      }
+      $("[role=status]", directory).textContent =
+        `${total} listing${total === 1 ? "" : "s"} across ${visible} categor${visible === 1 ? "y" : "ies"}`;
+      $(".directory__empty", directory).hidden = total > 0;
+      expand.hidden = !total;
+      clear.hidden = !(flags.length || q.value || category.value || plan.value);
+    }
+
+    function update() {
+      apply();
+      const url = new URL(location.href);
+      for (const field of form.elements) {
+        const value = field.type === "checkbox" ? (field.checked ? "1" : "") : field.value;
+        if (value) url.searchParams.set(field.name, value);
+        else url.searchParams.delete(field.name);
+      }
+      history.replaceState(history.state, "", url);
+    }
+
+    const params = new URLSearchParams(location.search);
+    q.value = params.get("q") || "";
+    for (const select of [category, plan]) {
+      select.value = params.get(select.name) || "";
+      if (select.selectedIndex < 0) select.selectedIndex = 0;
+    }
+    for (const input of checks) input.checked = params.get(input.name) === "1";
+    form.addEventListener("submit", event => event.preventDefault());
+    form.addEventListener("input", update);
+    clear.addEventListener("click", () => {
+      form.reset();
+      update();
+      q.focus();
+    });
+    reveal([form]);
     apply();
   }
 

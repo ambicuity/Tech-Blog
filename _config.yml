@@ -63,7 +63,7 @@ permalink: /posts/:title/
 timezone: UTC
 
 # Pagination (home page archive list)
-paginate: 11 # page 1 = 1 featured + 4 recent + a 6-card grid
+paginate: 11 # page 1 = 3 recent + 8 earlier articles
 paginate_path: "/page:num/"
 
 plugins:

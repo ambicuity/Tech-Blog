@@ -2,8 +2,8 @@
   <div class="container site-footer__grid">
     <div class="site-footer__about">
       <a class="brand" href="{{ '/' | relative_url }}" aria-label="{{ site.title }} — home">
-        <span class="brand__mark" aria-hidden="true">rr</span>
-        <span class="brand__text"><span class="brand__name">Ritesh Rana</span><span class="brand__sub">Engineering notes</span></span>
+        <span class="brand__mark" aria-hidden="true">&gt;_</span>
+        <span class="brand__text"><span class="brand__name">Ritesh Rana</span></span>
       </a>
       <p>Field notes on production infrastructure, distributed systems and AI-assisted engineering. Built by an engineer, for engineers.</p>
     </div>
@@ -20,8 +20,7 @@
     <nav aria-labelledby="footer-explore">
       <h2 id="footer-explore">Explore</h2>
       <ul>
-        <li><a href="{{ '/tabs/projects/' | relative_url }}">Projects</a></li>
-        <li><a href="{{ '/free-stuff/' | relative_url }}">Free Dev Stuff</a></li>
+        <li><a href="{{ '/free-stuff/' | relative_url }}">Resources</a></li>
         <li><a href="{{ '/newsletter/' | relative_url }}">Newsletter</a></li>
         <li><a href="{{ '/tabs/about/' | relative_url }}">About</a></li>
         <li><a href="{{ '/feed.xml' | relative_url }}">RSS feed</a></li>
@@ -39,6 +38,8 @@
   </div>
   <div class="container site-footer__bar">
     <span>© {{ site.time | date: '%Y' }} {{ site.author.name }}.</span>
+    <a href="{{ '/privacy/' | relative_url }}">Privacy</a>
+    <button class="privacy-choice" type="button" data-ad-privacy hidden>Ad privacy choices</button>
     <a href="{{ site.contact.repo }}">Source on GitHub</a>
   </div>
 </footer>

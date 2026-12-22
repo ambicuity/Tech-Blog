@@ -2,10 +2,7 @@
 # entries on /courses/ and the home page. Lesson/phase counts come from each
 # course site's own description — update them here when a course grows.
 #
-# related_categories / related_tags: articles in these categories (or with
-# these tags) show a "Go deeper" link to this course. First match wins, in
-# file order, tags checked before categories. Keep these to subjects the
-# course actually teaches — no link is better than an irrelevant one.
+# related_categories / related_tags describe the topics covered by each course.
 # covers: slugs of in-blog notes under courses/ that this course supersedes.
 # Those pages stay online (existing links keep working) and show a banner
 # pointing to the full course.

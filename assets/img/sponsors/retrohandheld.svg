@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <title>Retrohandheld</title>
+  <rect width="32" height="32" rx="7" fill="#082f30"/>
+  <g fill="#60edbc">
+    <path fill-rule="evenodd" d="M6 4H22V6H24V8H26V16H24V18H20V20H22V22H24V24H26V28H18V26H16V24H14V22H12V28H6ZM14 8V11H11V15H14V18H18V15H21V11H18V8Z"/>
+  </g>
+</svg>

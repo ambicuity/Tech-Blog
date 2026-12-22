@@ -1,12 +1,15 @@
 {%- comment -%}
-  Article card. include.post, include.variant (compact|featured), include.level (default 3),
+  Article card. include.post, include.variant (compact|latest), include.level (default 3),
   include.excerpt (default true), include.tags (max tags, default 3)
 {%- endcomment -%}
 {%- assign _p = include.post -%}
 {%- assign _level = include.level | default: 3 -%}
 {%- assign _primary = _p.categories | first -%}
 <article class="post-card{% if include.variant %} post-card--{{ include.variant }}{% endif %}{% if _p.cover_url and include.variant != "compact" %} has-cover{% endif %}">
-  {%- if _p.cover_url and include.variant != "compact" %}
+  {%- assign artwork = site.data.article_art[_p.url] -%}
+  {%- if artwork and include.variant != "compact" %}
+    {% include article-art.html scene=artwork card=true %}
+  {%- elsif _p.cover_url and include.variant != "compact" %}
   <figure class="post-card__cover">
     <img src="{{ _p.cover_url | relative_url }}" alt="{{ _p.cover.alt | escape }}" width="1200" height="630" loading="lazy" decoding="async">
   </figure>

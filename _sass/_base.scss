@@ -34,7 +34,8 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   font-size: var(--fs-base);
-  line-height: var(--lh-base);
+  font-weight: 500;
+  line-height: 1.5;
   font-feature-settings: "kern", "liga";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -222,4 +223,12 @@ kbd {
 
 [hidden] {
   display: none !important;
+}
+
+@media screen {
+  body {
+    background-image: radial-gradient(circle, var(--border) 1px, transparent 1.2px);
+    background-size: 44px 44px;
+  }
+  .prose { background: var(--bg); }
 }

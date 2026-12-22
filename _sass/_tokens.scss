@@ -7,81 +7,68 @@
 //   <html data-theme="dark">   -> forced dark
 
 @font-face {
-  font-family: "IBM Plex Sans";
-  src: url("/assets/fonts/plex-sans.woff2") format("woff2");
-  font-weight: 100 700;
+  font-family: "Doto";
+  src: url("/assets/fonts/doto.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
-
 @font-face {
-  font-family: "IBM Plex Sans";
-  src: url("/assets/fonts/plex-sans-italic.woff2") format("woff2");
-  font-weight: 100 700;
+  font-family: "Geist";
+  src: url("/assets/fonts/Geist-100_900-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/assets/fonts/GeistMono-100_900-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/InstrumentSerif-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url("/assets/fonts/InstrumentSerif-400-italic.woff2") format("woff2");
+  font-weight: 400;
   font-style: italic;
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Newsreader";
-  src: url("/assets/fonts/newsreader.woff2") format("woff2");
-  font-weight: 500 650;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "JetBrains Mono";
-  src: url("/assets/fonts/jetbrains-mono.woff2") format("woff2");
-  font-weight: 400 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-// Metric-matched fallbacks keep the swap from shifting layout.
-@font-face {
-  font-family: "Plex Fallback";
-  src: local("Arial"), local("Helvetica Neue");
-  size-adjust: 104%;
-  ascent-override: 98%;
-  descent-override: 26%;
-}
-
-@font-face {
-  font-family: "Newsreader Fallback";
-  src: local("Georgia"), local("Times New Roman");
-  size-adjust: 96%;
-  ascent-override: 92%;
-  descent-override: 26%;
-}
-
 @mixin theme-light {
   color-scheme: light;
-  --bg: #fbfaf7;
+  --bg: #f5f7ff;
   --surface: #ffffff;
-  --surface-sunken: #f3f1ec;
+  --surface-sunken: #eaf0ff;
   --surface-raised: #ffffff;
-  --border: #e5e1d8;
-  --border-strong: #cdc6b8;
-  --text: #1b1a17;
-  --text-secondary: #46433c;
-  --text-muted: #666258;
-  --accent: #0a6a61;
-  --accent-hover: #07524b;
+  --border: #d3dcf1;
+  --border-strong: #afbddd;
+  --text: #101d40;
+  --text-secondary: #364767;
+  --text-muted: #526384;
+  --accent: #254ee8;
+  --accent-hover: #1635b7;
   --accent-contrast: #ffffff;
 
   // Figures (docs/figures.md): four hues for the data that moves in a diagram.
   // Structure stays in --text / --text-muted / --border.
-  --fig-1: #0a6a61;
+  --fig-1: #254ee8;
   --fig-2: #b4480c;
   --fig-3: #2f6f2a;
   --fig-4: #5b3fa8;
-  --accent-soft: #e2f0ed;
-  --focus: #0a6a61;
-  --selection: #cfe8e3;
-  --code-bg: #f5f3ee;
-  --code-inline-bg: #eeebe4;
-  --code-text: #24231f;
+  --accent-soft: #e2eaff;
+  --focus: #254ee8;
+  --selection: #cfddff;
+  --code-bg: #eff3ff;
+  --code-inline-bg: #e6edff;
+  --code-text: #152348;
   --success: #1e6f3a;
   --success-soft: #e5f2e8;
   --warning: #8a5300;
@@ -96,7 +83,7 @@
   --shadow-md: 0 1px 2px rgb(27 26 23 / 0.05), 0 8px 24px rgb(27 26 23 / 0.08);
   --shadow-lg: 0 2px 6px rgb(27 26 23 / 0.08), 0 24px 64px rgb(27 26 23 / 0.18);
   --overlay: rgb(27 26 23 / 0.4);
-  --header-bg: rgb(251 250 247 / 0.9);
+  --header-bg: rgb(245 247 255 / 0.9);
 
   // Syntax (Rouge)
   --syn-comment: #625e55;
@@ -106,33 +93,33 @@
   --syn-function: #1f5ea8;
   --syn-type: #6a3d9a;
   --syn-variable: #7a4b00;
-  --syn-operator: #46433c;
+  --syn-operator: #364767;
   --syn-deleted-bg: #fbe9e7;
   --syn-inserted-bg: #e5f2e8;
 }
 
 @mixin theme-dark {
   color-scheme: dark;
-  --bg: #0e0f11;
-  --surface: #15171a;
-  --surface-sunken: #111316;
-  --surface-raised: #1b1e22;
-  --border: #272b30;
-  --border-strong: #3a3f46;
-  --text: #ecebe7;
-  --text-secondary: #bcb8b0;
-  --text-muted: #948f86;
-  --accent: #5ccfbf;
-  --accent-hover: #8be1d5;
-  --accent-contrast: #0a1614;
+  --bg: #0c1226;
+  --surface: #121d38;
+  --surface-sunken: #101931;
+  --surface-raised: #1b2847;
+  --border: #2a395b;
+  --border-strong: #465a82;
+  --text: #eff4ff;
+  --text-secondary: #c3d0ef;
+  --text-muted: #a0b2d5;
+  --accent: #91afff;
+  --accent-hover: #bcd1ff;
+  --accent-contrast: #0a1636;
 
-  --fig-1: #5ccfbf;
+  --fig-1: #91afff;
   --fig-2: #f39a5c;
   --fig-3: #8fd07e;
   --fig-4: #b8a2f0;
-  --accent-soft: rgb(92 207 191 / 0.12);
-  --focus: #8be1d5;
-  --selection: rgb(92 207 191 / 0.28);
+  --accent-soft: rgb(145 175 255 / 0.12);
+  --focus: #bcd1ff;
+  --selection: rgb(145 175 255 / 0.28);
   --code-bg: #121417;
   --code-inline-bg: #1f2227;
   --code-text: #e2e0db;
@@ -150,7 +137,7 @@
   --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.5), 0 24px 64px rgb(0 0 0 / 0.6);
   --overlay: rgb(0 0 0 / 0.6);
-  --header-bg: rgb(14 15 17 / 0.88);
+  --header-bg: rgb(12 18 38 / 0.88);
 
   --syn-comment: #9d988f;
   --syn-keyword: #f08fb5;
@@ -159,7 +146,7 @@
   --syn-function: #8cbcf5;
   --syn-type: #c9a9f5;
   --syn-variable: #f0cf8a;
-  --syn-operator: #bcb8b0;
+  --syn-operator: #c3d0ef;
   --syn-deleted-bg: rgb(255 138 128 / 0.12);
   --syn-inserted-bg: rgb(111 207 142 / 0.12);
 }
@@ -167,17 +154,19 @@
 :root {
   @include theme-light;
 
-  // Typography
-  --font-sans: "IBM Plex Sans", "Plex Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Newsreader", "Newsreader Fallback", Georgia, "Times New Roman", serif;
-  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  // Match the Retrohandheld guide and news reader type families.
+  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-dot: "Doto", var(--font-mono);
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-mono);
+  --font-display: var(--font-mono);
 
   --fs-2xs: 0.75rem;
   --fs-xs: 0.8125rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
   --fs-md: 1.0625rem;
-  --fs-prose: clamp(1.0625rem, 1rem + 0.2vw, 1.125rem);
+  --fs-prose: clamp(1rem, 1.35vw, 1.0625rem);
   --fs-lg: 1.25rem;
   --fs-xl: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
   --fs-2xl: clamp(1.625rem, 1.4rem + 1vw, 2.125rem);
@@ -187,7 +176,7 @@
   --lh-tight: 1.15;
   --lh-snug: 1.3;
   --lh-base: 1.55;
-  --lh-prose: 1.72;
+  --lh-prose: 1.75;
 
   --tracking-tight: -0.015em;
   --tracking-caps: 0.08em;
@@ -204,11 +193,11 @@
   --sp-9: 6rem;
 
   // Layout
-  --measure: 45rem; // ~720px article prose
-  --container: 76rem; // 1216px
+  --measure: 44.375rem; // 710px article prose
+  --container: 68rem;
   --container-narrow: 52rem;
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2rem);
-  --header-h: 3.75rem;
+  --header-h: 6rem;
 
   // Shape & motion
   --radius-sm: 4px;

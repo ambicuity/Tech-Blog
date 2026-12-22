@@ -14,14 +14,18 @@
 <text x="394" y="68" class="f-label">Prefetch limit 20</text>
 <text x="394" y="94" class="f-code">pool: BM25 3 + dense 20</text>
 <text x="394" y="118" class="f-small">all planted docs reachable, recall@5 = 1.00</text>
-<line x1="173" y1="136" x2="173" y2="178" class="f-line" marker-end="url(#arrow)"/>
-<line x1="547" y1="136" x2="547" y2="178" class="f-line" marker-end="url(#arrow)"/>
-<rect x="8" y="182" width="330" height="64" class="f-box"/>
-<text x="20" y="208" class="f-code">fused: 3, 4, 21, 1</text>
-<text x="20" y="232" class="f-small">only 4 results for a limit of 5</text>
-<rect x="382" y="182" width="330" height="64" class="f-box"/>
-<text x="394" y="208" class="f-code">fused: 3, 4, 21, 1, 48</text>
-<text x="394" y="232" class="f-small">fusion reorders; it cannot invent candidates</text>
-<line x1="8" y1="272" x2="712" y2="272" class="f-rule"/>
-<text x="8" y="296" class="f-small">Prefetch well above the final limit, or fusion only reorders one retriever's misses.</text>
+  <g data-step="1">
+  <line x1="173" y1="136" x2="173" y2="178" class="f-line" marker-end="url(#arrow)"/>
+  <line x1="547" y1="136" x2="547" y2="178" class="f-line" marker-end="url(#arrow)"/>
+  <rect x="8" y="182" width="330" height="64" class="f-box"/>
+  <text x="20" y="208" class="f-code">fused: 3, 4, 21, 1</text>
+  <text x="20" y="232" class="f-small">only 4 results for a limit of 5</text>
+  <rect x="382" y="182" width="330" height="64" class="f-box"/>
+  <text x="394" y="208" class="f-code">fused: 3, 4, 21, 1, 48</text>
+  <text x="394" y="232" class="f-small">fusion reorders; it cannot invent candidates</text>
+  </g>
+  <g data-step="2">
+  <line x1="8" y1="272" x2="712" y2="272" class="f-rule"/>
+  <text x="8" y="296" class="f-small">Prefetch well above the final limit, or fusion only reorders one retriever's misses.</text>
+  </g>
 </svg>

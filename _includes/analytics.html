@@ -1,7 +1,15 @@
-{%- comment -%}
-  Google Analytics 4. assets/js/analytics.js loads gtag.js only after the page
-  has finished loading, so the 170 KiB tag never competes with content (LCP).
-{%- endcomment -%}
-{%- if jekyll.environment == "production" and site.google_analytics.id != "" and site.google_analytics.id %}
-<script src="{{ '/assets/js/analytics.js' | relative_url }}" data-ga-id="{{ site.google_analytics.id }}" defer></script>
-{%- endif %}
+{% if jekyll.environment == "production" and site.show_drafts != true %}
+  {% assign metrics = site.data.measurement %}
+  {% if metrics.cloudflare %}
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"{{ metrics.cloudflare }}"}'></script>
+  {% endif %}
+  {% if site.google_analytics.id != blank %}
+  <script src="{{ '/assets/js/analytics.js' | relative_url }}" data-ga-id="{{ site.google_analytics.id | escape }}" defer></script>
+  {% endif %}
+  {% if show_ads %}
+  <script src="{{ '/assets/js/placements.js' | relative_url }}" defer
+    data-client="ca-pub-{{ metrics.publisher }}" data-display="{{ metrics.display }}"
+    data-article="{{ metrics.article }}" data-multiplex="{{ metrics.multiplex }}"
+    data-feed="{{ metrics.feed }}" data-layout-key="{{ metrics.feed_layout | escape }}"></script>
+  {% endif %}
+{% endif %}

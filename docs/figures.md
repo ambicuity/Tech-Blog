@@ -130,3 +130,27 @@ system (a row appears, a message moves, a status flips), never decoration.
 Check a figure before opening a pull request: `bundle exec jekyll serve`, open the
 article in light and dark mode, watch the animation once, and narrow the window to
 phone width.
+
+## Animated article covers
+
+Add an entry to `_data/article_art.yml` using the article’s public URL, including
+the trailing slash. The post layout and article cards share the same SVG.
+For example, a post about cache hits might use the following entry.
+
+```yaml
+/posts/cache-hits/:
+  tone: teal
+  nodes: [["terminal", "Request"], ["database", "Cache"], ["check", "Hit"]]
+  caption: "A cache hit returns the saved value without querying the database."
+```
+
+- Use exactly three icon and label pairs. Keep each label to 12 characters
+  or fewer so it fits a phone screen. See `_includes/article-node.html`
+  for custom drawings and `_data/icons.yml` for additional symbols.
+- Choose `blue`, `teal`, `violet` or `amber`. The colors adapt to the reader’s theme.
+- The default sequence moves left to right. Use `loop: true` for a return
+  path or `converge: true` for two inputs feeding the middle node.
+- Describe the relationship in one sentence. Check that the completed
+  illustration makes sense with motion disabled.
+- Keep the original bundle cover for social previews. Articles without
+  an entry continue to use their bundle cover when available.

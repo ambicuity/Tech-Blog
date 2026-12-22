@@ -20,7 +20,7 @@ This site is statically generated using **Jekyll** and hosted on **GitHub Pages*
 
 - **Theme**: Custom, maintained in this repository (see *Frontend architecture* below)
 - **Comments**: Giscus (GitHub Discussions)
-- **Analytics**: Google Analytics 4
+- **Analytics**: Google Analytics 4 and Cloudflare Web Analytics
 - **Newsletter**: Custom PHP Integration (Self-Hosted)
 - **Deployment**: GitHub Actions
 - **Content pipeline**: lives in a separate private repository and publishes posts here; every post passes this repo's front-matter guard before it can deploy
@@ -68,7 +68,7 @@ No theme gem and no JS framework — static HTML, one stylesheet, two small scri
 
 I run a self-hosted newsletter to share the latest articles.
 - **Subscribe**: Form available on the [home page](https://blog.riteshrana.engineer).
-- **Privacy**: No tracking pixels, no third-party data sharing. Just engineering content.
+- **Privacy**: See the [privacy page](https://blog.riteshrana.engineer/privacy/) for analytics and advertising choices.
 
 ## 👤 Author
 

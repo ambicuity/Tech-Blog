@@ -1,0 +1,27 @@
+<section class="sponsors" aria-labelledby="sponsors-title">
+  <div class="sponsors__head">
+    <h2 id="sponsors-title" class="eyebrow">Sponsors</h2>
+    <div class="sponsors__controls" hidden>
+      <button type="button" class="icon-btn" data-previous aria-label="Previous sponsor">{% include icon.html name="arrow-left" %}</button>
+      <button type="button" class="icon-btn" data-rotate aria-label="Pause sponsor rotation">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path class="pause" d="M8 5v14M16 5v14" stroke-width="3"/>
+          <path class="play" d="M6 4l13 8-13 8z" fill="currentColor"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" data-next aria-label="Next sponsor">{% include icon.html name="arrow-right" %}</button>
+    </div>
+  </div>
+  <ul class="sponsors__track">
+    {% for sponsor in site.data.sponsors %}
+    <li>
+      <a href="{{ sponsor.url | escape }}" rel="sponsored noopener noreferrer" target="_blank">
+        <img{% if sponsor.tile %} class="logo-tile"{% endif %} src="{{ sponsor.logo | prepend: '/assets/img/sponsors/' | relative_url }}" alt="" width="36" height="36" loading="lazy">
+        <span><strong>{{ sponsor.name }}</strong><small>{{ sponsor.description }}</small></span>
+        {% include icon.html name="arrow-up-right" %}
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+<script src="{{ '/assets/js/sponsors.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>

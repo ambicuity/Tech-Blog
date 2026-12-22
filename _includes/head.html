@@ -1,8 +1,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f5f7ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c1226" media="(prefers-color-scheme: dark)">
 {%- comment -%}
   Resolve the theme before first paint (no flash of the wrong theme). This is the
   only inline script; the CSP below allows it by hash, computed at build time.
@@ -10,10 +10,17 @@
 {%- capture theme_init -%}
 (function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("theme")}catch(e){}if(t==="light"||t==="dark")d.setAttribute("data-theme",t);d.setAttribute("data-effective-theme",t||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"));d.classList.add("js")})();
 {%- endcapture %}
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{ theme_init | csp_hash }} https://cdn.jsdelivr.net https://giscus.app https://*.googletagmanager.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://giscus.app; img-src 'self' data: https:; font-src 'self' https://cdn.jsdelivr.net; connect-src 'self' https://riteshrana.engineer https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com; frame-src https://giscus.app; object-src 'none'; base-uri 'self'; form-action https://riteshrana.engineer">
+{%- if show_ads %}
+  <meta name="google-adsense-account" content="ca-pub-{{ site.data.measurement.publisher }}">
+  {%- capture ad_hosts %} https://*.googlesyndication.com https://*.doubleclick.net https://*.googleadservices.com https://fundingchoicesmessages.google.com https://*.adtrafficquality.google https://www.gstatic.com https://www.google.com{% endcapture %}
+{%- endif %}
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' {{ theme_init | csp_hash }} https://cdn.jsdelivr.net https://giscus.app https://*.googletagmanager.com https://static.cloudflareinsights.com{{ ad_hosts }}; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://giscus.app; img-src 'self' data: https:; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; connect-src 'self' https://riteshrana.engineer https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://cloudflareinsights.com{{ ad_hosts }}; frame-src https://giscus.app{{ ad_hosts }}; object-src 'none'; base-uri 'self'; form-action https://riteshrana.engineer">
 <script>{{ theme_init }}</script>
-<link rel="preload" href="{{ '/assets/fonts/plex-sans.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{ '/assets/fonts/newsreader.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+{% if show_ads %}
+<script async crossorigin="anonymous" src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-{{ site.data.measurement.publisher }}"></script>
+{% endif %}
+<link rel="preload" href="{{ '/assets/fonts/GeistMono-100_900-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ '/assets/fonts/doto.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v={{ site.time | date: '%s' }}">
 {% seo %}
 {% feed_meta %}

@@ -1,0 +1,298 @@
+# Article URL → palette, three icon/label pairs, and a plain-text explanation.
+/posts/advanced-asyncio-patterns-in-python/:
+  tone: violet
+  nodes: [["code", "Coroutines"], ["clock", "Event loop"], ["layers", "Tasks"]]
+  caption: "The event loop schedules coroutines as tasks and resumes them when their waits end."
+/posts/advanced-kubectl-tips-for-power-users/:
+  tone: blue
+  nodes: [["terminal", "kubectl"], ["server", "API server"], ["cluster", "Pods"]]
+  caption: "kubectl sends requests to the Kubernetes API to inspect or manage pods."
+/posts/automating-database-migrations-with-flyway-and-docker-a-practical-guide/:
+  tone: teal
+  nodes: [["file", "SQL files"], ["layers", "Flyway"], ["database", "Database"]]
+  caption: "Flyway checks migration history and applies pending SQL files in order."
+/posts/automating-infrastructure-with-terraform-from-zero-to-production/:
+  tone: blue
+  nodes: [["file", "Config"], ["list-checks", "Plan"], ["cloud", "Apply"]]
+  caption: "Terraform compares configuration with current infrastructure before applying the plan."
+/posts/automating-postgresql-database-backups-to-aws-s3-with-pg-dump-and-python/:
+  tone: teal
+  nodes: [["database", "PostgreSQL"], ["file", "pg_dump"], ["cloud", "S3 bucket"]]
+  caption: "The backup job writes a PostgreSQL dump and uploads it to S3."
+/posts/blue-green-deployments-on-kubernetes/:
+  tone: teal
+  nodes: [["globe", "Traffic"], ["git-fork", "Switch"], ["cluster", "Green"]]
+  caption: "Once the green deployment is ready, the service switches traffic away from blue."
+/posts/boosting-api-performance-with-grpc-web-a-practical-guide/:
+  tone: violet
+  nodes: [["terminal", "Browser"], ["plug", "Proxy"], ["server", "gRPC"]]
+  caption: "A proxy translates browser requests from gRPC-Web to gRPC."
+/posts/boosting-microservice-resilience-implementing-circuit-breaker-pattern-with-resilience4j/:
+  tone: amber
+  nodes: [["server", "Failures"], ["shield", "Open"], ["activity", "Probe"]]
+  caption: "Repeated failures open the circuit. A later probe tests whether the dependency has recovered."
+/posts/boosting-python-application-startup-time-with-pyston/:
+  tone: violet
+  nodes: [["terminal", "Launch"], ["code", "Pyston"], ["clock", "Startup"]]
+  caption: "Measure the time from process launch to application readiness under Pyston."
+/posts/boosting-python-performance-with-asynchronous-programming-and-asyncio/:
+  tone: blue
+  nodes: [["code", "Coroutine"], ["clock", "Await I/O"], ["activity", "Resume"]]
+  caption: "While one coroutine waits for I/O, the event loop can run another."
+/posts/boosting-python-performance-with-memoryview-and-zero-copy-techniques/:
+  tone: teal
+  nodes: [["layers", "Buffer"], ["search", "Memory view"], ["code", "Read"]]
+  caption: "A memoryview lets Python read a slice of a buffer without copying its bytes."
+/posts/boosting-python-performance-with-multiprocessing-a-practical-guide/:
+  tone: violet
+  nodes: [["layers", "Jobs"], ["cluster", "Processes"], ["list", "Results"]]
+  caption: "Worker processes handle separate jobs and return their results to the parent."
+/posts/boosting-web-app-performance-with-redis-caching-on-aws-elasticache/:
+  tone: amber
+  nodes: [["terminal", "Request"], ["database", "Redis"], ["check", "Cache hit"]]
+  caption: "On a cache hit, Redis returns the stored value without a database query."
+/posts/canary-deployments-with-flagger/:
+  tone: teal
+  nodes: [["flag", "Canary"], ["chart-line", "Metrics"], ["check", "Promote"]]
+  caption: "Flagger increases canary traffic and promotes the release if its checks pass."
+/posts/custom-grpc-load-balancer-teardown-a-contrarian-view/:
+  tone: blue
+  nodes: [["terminal", "gRPC client"], ["git-fork", "Balancer"], ["server", "Backend"]]
+  caption: "The client uses its load balancer to pick a backend for each RPC."
+/posts/debug-container-networking-with-ephemeral-containers/:
+  tone: teal
+  nodes: [["terminal", "kubectl"], ["beaker", "Debug shell"], ["activity", "Trace"]]
+  caption: "An ephemeral container shares the pod network so you can inspect traffic in place."
+/posts/debugging-agentic-ai-code-generation-loops-in-kubernetes/:
+  loop: true
+  tone: violet
+  nodes: [["sparkles", "AI agent"], ["code", "Code edit"], ["alert", "Failed test"]]
+  caption: "A failed test can send an agent back to edit the same code again."
+/posts/debugging-excessive-memory-usage-from-ai-authored-python-a-kubernetes-incident-report/:
+  tone: amber
+  nodes: [["code", "Python"], ["chart-line", "Heap growth"], ["alert", "OOM kill"]]
+  caption: "A growing Python heap can push a container past its memory limit."
+/posts/effective-containerization-with-multi-stage-docker-builds/:
+  tone: blue
+  nodes: [["file", "Source"], ["layers", "Build stage"], ["box", "Runtime"]]
+  caption: "Only selected build artifacts pass into the smaller runtime image."
+/posts/effective-docker-image-caching-for-faster-cicd-pipelines/:
+  tone: teal
+  nodes: [["file", "Dockerfile"], ["layers", "Layer cache"], ["box", "Image"]]
+  caption: "Docker reuses unchanged layers and rebuilds from the first invalidated step."
+/posts/fixing-abrupt-pod-terminations-implementing-graceful-shutdown-in-ai-assisted-python-services-on-kubernetes/:
+  tone: amber
+  nodes: [["server", "SIGTERM"], ["clock", "Drain"], ["check", "Exit"]]
+  caption: "On termination, stop accepting requests and finish in-flight work before exiting."
+/posts/fixing-event-loop-blocking-in-ai-assisted-python-services-causing-kubernetes-cpu-throttling/:
+  tone: violet
+  nodes: [["code", "Blocking I/O"], ["clock", "Loop stalls"], ["alert", "Timeout"]]
+  caption: "Blocking work holds the event loop and delays unrelated requests."
+/posts/fixing-idempotency-gaps-in-ai-generated-kafka-consumers-on-kubernetes/:
+  tone: teal
+  nodes: [["mail", "Kafka event"], ["key", "Dedup key"], ["database", "Write once"]]
+  caption: "A stable event key lets the consumer detect a repeated delivery before applying a second update."
+/posts/fixing-performance-bottlenecks-in-ai-assisted-code-reviews-due-to-excessive-api-call-volume/:
+  tone: blue
+  nodes: [["code", "Pull request"], ["sparkles", "AI review"], ["chart-line", "API volume"]]
+  caption: "Multiple review passes on one pull request can multiply API calls."
+/posts/fixing-performance-degradation-in-ai-powered-python-microservices-after-automated-code-generation/:
+  tone: amber
+  nodes: [["sparkles", "AI edit"], ["activity", "Profile"], ["chart-line", "Latency"]]
+  caption: "Profile the changed service and compare response times under the same load."
+/posts/fixing-production-gaps-in-ai-generated-kubernetes-manifests/:
+  tone: blue
+  nodes: [["sparkles", "AI output"], ["file", "Manifest"], ["list-checks", "Review"]]
+  caption: "Review generated Kubernetes manifests for missing production settings before deployment."
+/posts/fixing-unexpected-code-regression-with-ai-assisted-development-a-case-study/:
+  tone: violet
+  nodes: [["git-fork", "Code change"], ["beaker", "Test suite"], ["alert", "Regression"]]
+  caption: "A regression test exposes behavior that changed after an AI-assisted edit."
+/posts/gitops-with-argocd-and-kubernetes/:
+  tone: blue
+  nodes: [["git-fork", "Git"], ["workflow", "Argo CD"], ["cluster", "Cluster"]]
+  caption: "Argo CD reconciles the running cluster with the desired state in Git."
+/posts/helm-vs-kustomize-a-comprehensive-comparison/:
+  tone: violet
+  converge: true
+  nodes: [["layers", "Helm"], ["file", "YAML"], ["code", "Kustomize"]]
+  caption: "Helm renders templates and Kustomize applies overlays. Both produce Kubernetes manifests."
+/posts/idempotent-operations-in-distributed-systems-a-practical-guide/:
+  tone: teal
+  nodes: [["mail", "Retry"], ["key", "Same key"], ["check", "Same result"]]
+  caption: "A repeated request with the same idempotency key can reuse the original result."
+/posts/implementing-canary-deployments-with-argo-rollouts-and-kubernetes/:
+  tone: blue
+  nodes: [["git-fork", "Rollout"], ["cluster", "Canary"], ["chart-line", "Analysis"]]
+  caption: "Argo Rollouts sends a share of traffic to a canary and analyzes its performance."
+/posts/implementing-effective-git-branching-strategies-a-practical-guide/:
+  tone: violet
+  nodes: [["git-fork", "Branch"], ["code", "Review"], ["check", "Merge"]]
+  caption: "Work on a branch, review the changes and merge them into the shared history."
+/posts/implementing-rate-limiting-with-redis-and-python-for-api-protection/:
+  tone: amber
+  nodes: [["terminal", "Request"], ["database", "Redis count"], ["shield", "Rate limit"]]
+  caption: "The service checks a shared Redis counter before admitting a request."
+/posts/kubernetes-cost-optimization-strategies/:
+  tone: teal
+  nodes: [["chart-line", "Usage"], ["layers", "Requests"], ["cluster", "Node count"]]
+  caption: "Right-sizing pod requests can let the scheduler fit workloads on fewer nodes."
+/posts/kubernetes-operators-101-writing-your-own/:
+  loop: true
+  tone: blue
+  nodes: [["file", "Custom spec"], ["workflow", "Operator"], ["cluster", "Resources"]]
+  caption: "An operator reconciles managed resources with a custom resource specification."
+/posts/kubernetes-resource-requests-and-limits-masterclass/:
+  tone: amber
+  nodes: [["file", "Requests"], ["cluster", "Placement"], ["activity", "Limits"]]
+  caption: "The scheduler uses resource requests for placement. The runtime enforces limits."
+/posts/kubernetes-security-best-practices-2026/:
+  tone: blue
+  nodes: [["key", "Identity"], ["shield", "RBAC"], ["server", "API access"]]
+  caption: "Kubernetes checks whether the authenticated identity can perform the requested action."
+/posts/leveraging-aws-sqs-message-groups-for-ordered-processing/:
+  tone: teal
+  nodes: [["mail", "Messages"], ["layers", "Group ID"], ["server", "Consumer"]]
+  caption: "A FIFO queue preserves order within each message group."
+/posts/leveraging-git-hooks-for-automated-code-quality-checks/:
+  tone: violet
+  nodes: [["code", "Changes"], ["list-checks", "Git hook"], ["git-fork", "Commit"]]
+  caption: "A local Git hook can block a commit when a quality check fails."
+/posts/leveraging-pre-commit-hooks-for-python-code-quality-a-practical-guide/:
+  tone: teal
+  nodes: [["file", "Python"], ["beaker", "Pre-commit"], ["check", "Commit"]]
+  caption: "Pre-commit runs configured checks against staged Python files before the commit."
+/posts/managing-statefulsets-in-production/:
+  tone: blue
+  nodes: [["cluster", "StatefulSet"], ["box", "Pod ID"], ["database", "Volume"]]
+  caption: "A replacement StatefulSet pod can reattach the volume associated with its stable identity."
+/posts/mitigating-health-check-timeouts-triggered-by-jvm-garbage-collection-pauses/:
+  tone: amber
+  nodes: [["clock", "GC pause"], ["activity", "Probe delay"], ["alert", "Timeout"]]
+  caption: "A long garbage collection pause can prevent a healthy service from answering a probe in time."
+/posts/monitoring-k8s-with-prometheus-and-grafana/:
+  tone: teal
+  nodes: [["cluster", "Pods"], ["database", "Prometheus"], ["chart-line", "Grafana"]]
+  caption: "Prometheus scrapes workload metrics and Grafana queries them for dashboards."
+/posts/pgbouncer-transaction-mode/:
+  tone: blue
+  nodes: [["cluster", "Clients"], ["server", "PgBouncer"], ["database", "PostgreSQL"]]
+  caption: "PgBouncer lends a server connection for one transaction, then returns it to the pool."
+/posts/pod-topology-spread-constraints-explained/:
+  tone: violet
+  nodes: [["layers", "Replicas"], ["workflow", "Scheduler"], ["cluster", "Zones"]]
+  caption: "Topology spread constraints guide the scheduler as it distributes replicas across zones."
+/posts/python-314-features-you-should-know/:
+  tone: blue
+  nodes: [["code", "Python 3.14"], ["beaker", "Try features"], ["list-checks", "Verify"]]
+  caption: "Try new language features in isolation before testing the application on Python 3.14."
+/posts/python-metaclasses-what-why-and-how/:
+  tone: violet
+  nodes: [["file", "Class body"], ["code", "Metaclass"], ["box", "Class"]]
+  caption: "The metaclass constructs a class from its name, base classes and namespace."
+/posts/refactoring-ai-generated-python-services-for-production-reliability-on-kubernetes/:
+  tone: teal
+  nodes: [["sparkles", "AI code"], ["code", "Refactor"], ["server", "Service"]]
+  caption: "Review generated Python code and refactor failure handling before deploying the service."
+/posts/rejecting-unsafe-ai-generated-kubernetes-manifests-with-opa-gatekeeper/:
+  tone: amber
+  nodes: [["file", "Manifest"], ["shield", "Gatekeeper"], ["alert", "Denied"]]
+  caption: "Gatekeeper rejects a manifest when it violates an enforced admission constraint."
+/posts/retries-with-exponential-backoff-and-jitter/:
+  tone: violet
+  nodes: [["alert", "Failure"], ["clock", "Jitter"], ["mail", "Retry"]]
+  caption: "After a transient failure, choose a random delay within the backoff window before retrying."
+/posts/securing-secrets-in-kubernetes-with-vault/:
+  tone: blue
+  nodes: [["box", "Pod"], ["key", "Vault"], ["file", "Secret"]]
+  caption: "An authorized workload retrieves its secret from Vault at runtime."
+/posts/serverless-container-orchestration-with-aws-fargate-and-ecs/:
+  tone: teal
+  nodes: [["file", "Task spec"], ["workflow", "ECS"], ["box", "Fargate"]]
+  caption: "ECS schedules a task on Fargate using its container and resource definitions."
+/posts/serverless-event-processing-with-aws-lambda-and-sqs-a-practical-guide/:
+  tone: violet
+  nodes: [["mail", "Event"], ["layers", "SQS"], ["code", "Lambda"]]
+  caption: "Lambda polls the SQS queue and invokes the function with a batch of messages."
+/posts/service-mesh-with-istio-a-practical-guide/:
+  tone: blue
+  nodes: [["box", "Service A"], ["git-fork", "Istio route"], ["box", "Service B"]]
+  caption: "The mesh applies routing rules to traffic between services."
+/posts/setting-up-a-k8s-cluster-on-bare-metal/:
+  tone: teal
+  nodes: [["server", "Bare metal"], ["layers", "Kubernetes"], ["cluster", "Nodes"]]
+  caption: "Install the control plane and join worker nodes to the cluster."
+/posts/the-silent-killer-how-feature-flag-misconfigurations-manifest-as-partial-outages/:
+  tone: amber
+  nodes: [["flag", "Feature flag"], ["git-fork", "Cohort"], ["alert", "Outage"]]
+  caption: "A faulty flag can break requests for one user group while others remain healthy."
+/posts/transactional-outbox-reliable-events-without-dual-writes/:
+  tone: teal
+  nodes: [["database", "Outbox"], ["server", "Relay"], ["mail", "Broker"]]
+  caption: "The application commits the event alongside its data. A relay publishes the saved event to the broker."
+/posts/troubleshooting-crashloopbackoff-errors/:
+  loop: true
+  tone: amber
+  nodes: [["box", "Container"], ["alert", "Crash"], ["clock", "Backoff"]]
+  caption: "After repeated crashes, Kubernetes waits progressively longer before restarting the container."
+/posts/understanding-kubernetes-networking-deep-dive/:
+  tone: blue
+  nodes: [["globe", "Request"], ["git-fork", "Service"], ["box", "Pod"]]
+  caption: "A Kubernetes Service directs traffic to one of its ready endpoints."
+/posts/upgrading-kubernetes-clusters-with-zero-downtime/:
+  tone: teal
+  nodes: [["cluster", "Drain"], ["layers", "Upgrade"], ["check", "Uncordon"]]
+  caption: "Drain a worker, upgrade it and return it to scheduling before moving to the next node."
+/posts/qdrant-hybrid-search-rrf/:
+  tone: blue
+  converge: true
+  nodes: [["vectors", "Dense"], ["ranking", "RRF fusion"], ["search", "BM25"]]
+  caption: "Qdrant combines semantic matches and exact keyword matches by rank to produce one result list."
+/posts/redis-8-12-set-member-expiry/:
+  tone: violet
+  nodes: [["members", "One set"], ["clock", "TTL expires"], ["remaining", "Live members"]]
+  caption: "Each set member has its own lifetime. When one expires, the other sessions stay available."
+/posts/valkey-9-2-forkless-snapshots/:
+  tone: teal
+  nodes: [["database", "Valkey"], ["threads", "Save thread"], ["disk", "Snapshot"]]
+  caption: "A background thread writes the snapshot while the main thread continues serving requests."
+/posts/duckdb-2-upgrade-without-losing-rollback/:
+  tone: amber
+  nodes: [["database", "DuckDB 1.x"], ["disk", "Keep a copy"], ["beaker", "Test 2.0"]]
+  caption: "Preserve a readable copy of the old database before testing the new storage format."
+/posts/opentelemetry-metric-cardinality-limits/:
+  tone: blue
+  nodes: [["members", "Attributes"], ["chart-line", "Stream cap"], ["layers", "Overflow"]]
+  caption: "After the stream reaches its limit, new attribute combinations share an overflow bucket. Filtering by attribute can miss those measurements."
+/posts/slos-and-error-budgets-for-one-service/:
+  tone: amber
+  nodes: [["activity", "Service SLO"], ["chart-line", "Burn rate"], ["alert", "Page"]]
+  caption: "A sustained spike in errors can spend the service’s remaining budget fast enough to trigger a page."
+/posts/python-3-15-makes-utf-8-the-default-encoding/:
+  tone: violet
+  nodes: [["file", "Text file"], ["code", "Decode"], ["terminal", "Unicode"]]
+  caption: "Python 3.15 defaults to UTF-8 for text input. Specify the encoding for files written in other formats."
+/posts/tracing-python-service-opentelemetry/:
+  tone: teal
+  nodes: [["code", "Python"], ["spans", "Spans"], ["workflow", "Trace"]]
+  caption: "A trace connects an application operation to its child spans for library and network calls."
+/posts/firebase-outage-fail-safe-clients/:
+  tone: amber
+  nodes: [["cloud", "Remote flag"], ["shield", "Validate"], ["check", "Safe default"]]
+  caption: "If a remote flag fails validation, the client skips it and keeps a safe local default."
+/posts/tracing-llm-calls-otel-genai/:
+  tone: violet
+  nodes: [["sparkles", "Model call"], ["spans", "GenAI span"], ["chart-line", "Token cost"]]
+  caption: "Record model and token usage on the span, then apply pricing downstream."
+/posts/cache-stampede-defenses-compared/:
+  tone: teal
+  nodes: [["cluster", "32 requests"], ["git-fork", "Coalesce"], ["server", "One load"]]
+  caption: "Single-flight lets concurrent requests for the same missing key share one origin load."
+/posts/oauth-discovery-issuer-validation/:
+  tone: blue
+  nodes: [["globe", "Discovery"], ["file", "Metadata"], ["shield", "Issuer check"]]
+  caption: "Check that the returned issuer exactly matches the expected issuer before using the advertised endpoints."
+/posts/mcp-stateless-servers/:
+  tone: violet
+  nodes: [["terminal", "MCP client"], ["mail", "One POST"], ["server", "Server"]]
+  caption: "Each request carries its own protocol and client details so the server can process it independently."

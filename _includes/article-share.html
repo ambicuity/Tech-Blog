@@ -1,0 +1,40 @@
+{%- assign link = share_url | url_encode -%}
+{%- assign subject = page.title | url_encode | replace: '+', '%20' -%}
+<div class="article-share {% if include.rail %}share-rail{% else %}page-share{% endif %}" role="group" aria-label="Share this article" data-share-url="{{ share_url | escape }}">
+  <div class="share-row">
+    <b>Share</b>
+    <a class="share-btn" data-share="facebook" href="https://www.facebook.com/sharer/sharer.php?u={{ link }}" target="_blank" rel="noopener noreferrer" aria-label="Share via Facebook" title="Share via Facebook">
+      {% include icon.html name="share-facebook" %}<span>Facebook</span>
+    </a>
+    <a class="share-btn" data-share="x" href="https://twitter.com/intent/tweet?text={{ subject }}&amp;url={{ link }}" target="_blank" rel="noopener noreferrer" aria-label="Share via X" title="Share via X">
+      {% include icon.html name="share-x" %}
+    </a>
+    <button type="button" class="share-btn" data-share="copy" aria-label="Copy link" title="Copy link" hidden>
+      {% include icon.html name="share-copy" %}<span>Copy link</span>
+    </button>
+    {% unless include.rail %}
+    <button type="button" class="share-btn" data-share="more" aria-expanded="false" aria-controls="share-extra" aria-label="More sharing options" title="More sharing options" hidden>
+      {% include icon.html name="share-more" %}
+    </button>
+  </div>
+  <div class="share-row" id="share-extra">
+    {% endunless %}
+    <a class="share-btn" data-share="reddit" href="https://www.reddit.com/submit?url={{ link }}&amp;title={{ subject }}" target="_blank" rel="noopener noreferrer" aria-label="Share via Reddit" title="Share via Reddit">
+      {% include icon.html name="share-reddit" %}<span>Reddit</span>
+    </a>
+    <a class="share-btn" data-share="whatsapp" href="https://wa.me/?text={{ subject }}%20{{ link }}" target="_blank" rel="noopener noreferrer" aria-label="Share via WhatsApp" title="Share via WhatsApp">
+      {% include icon.html name="share-whatsapp" %}<span>WhatsApp</span>
+    </a>
+    {% comment %}The reader chooses the recipient in their mail app. HTMLProofer expects a fixed address.{% endcomment %}
+    <a class="share-btn" data-share="email" data-proofer-ignore href="mailto:?subject={{ subject }}&amp;body={{ link }}" aria-label="Share via email" title="Share via email">
+      {% include icon.html name="share-email" %}<span>Email</span>
+    </a>
+    {% unless include.rail %}
+    <button type="button" class="share-btn" data-share="native" title="Device share" aria-label="Device share" hidden>
+      {% include icon.html name="share-native" %}<span>Device share</span>
+    </button>
+    {% endunless %}
+    {% if include.rail %}<span class="share-status" role="status"></span>{% endif %}
+  </div>
+  {% unless include.rail %}<span class="share-status" role="status"></span>{% endunless %}
+</div>

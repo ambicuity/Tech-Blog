@@ -3,7 +3,7 @@ layout: default
 ---
 {%- comment -%}
   Home. Page 1 is the editorial hub; /pageN/ are plain article listings.
-  Pinned posts (pin: true) take the featured slot, otherwise the newest post does.
+  Pinned posts (pin: true) take the first slot, otherwise the newest post does.
 {%- endcomment -%}
 {%- assign _posts = paginator.posts -%}
 
@@ -11,35 +11,26 @@ layout: default
 {%- assign _all = site.posts | where_exp: "p", "p.hidden != true" -%}
 {%- assign _pinned = _all | where: "pin", true -%}
 {%- assign _featured = _pinned | first | default: _all.first -%}
-{%- assign _lessons = 0 -%}{% for c in site.data.course_sites %}{% assign _lessons = _lessons | plus: c.lessons %}{% endfor -%}
-{%- assign _first_year = _all.last.date | date: "%Y" -%}
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="container hero__grid">
-    <div class="hero__copy">
-      <p class="eyebrow">Ritesh Rana Tech Blog</p>
-      <h1 class="hero__title" id="hero-title">Production-grade infrastructure, systems architecture, AI and distributed systems.</h1>
-      <p class="hero__lede">Engineering notes written from production: incident write-ups, architecture deep dives and the unglamorous work of making AI-assisted code survive on Kubernetes.</p>
-      <div class="hero__actions">
-        <a class="btn btn--primary" href="#latest">Read the latest {% include icon.html name="arrow-right" %}</a>
-        <a class="btn" href="{{ '/courses/' | relative_url }}">Courses</a>
-        <a class="btn btn--ghost" href="{{ '/newsletter/' | relative_url }}">{% include icon.html name="mail" %} Newsletter</a>
-      </div>
-    </div>
-    <div class="hero__index" role="group" aria-label="The publication at a glance">
-      <dl class="stat-list">
-        <div><dt>Articles</dt><dd>{{ _all.size }}</dd></div>
-        <div><dt>Course lessons</dt><dd>{{ _lessons }}</dd></div>
-        <div><dt>Topics</dt><dd>{{ site.data.taxonomy.categories.size }}</dd></div>
-        <div><dt>Writing since</dt><dd>{{ _first_year }}</dd></div>
-      </dl>
-      <p class="hero__index-note">
-        Latest: <a href="{{ _all.first.url | relative_url }}">{{ _all.first.title | truncate: 64 }}</a>
-        <span class="muted">· {{ _all.first.date | date: "%b %-d" }}</span>
-      </p>
+<section class="hero container" aria-labelledby="hero-title">
+  <div class="hero__copy">
+    <p class="eyebrow">Ritesh Rana’s tech blog</p>
+    <h1 class="hero__title" id="hero-title">Engineering <span>notes</span></h1>
+    <p class="hero__lede">Field notes on distributed systems, infrastructure and AI. Lessons from building and debugging software in production.</p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#latest">Latest articles {% include icon.html name="arrow-right" %}</a>
+      <a class="btn" href="{{ '/newsletter/' | relative_url }}">{% include icon.html name="mail" %} Newsletter</a>
     </div>
   </div>
+  <img class="hero__art" src="{{ '/assets/img/terminal.svg' | relative_url }}" width="420" height="300" alt="" fetchpriority="high">
 </section>
+
+<nav class="container subjects" aria-label="Browse by topic">
+  {% for category in site.data.taxonomy.categories limit:5 %}
+    {% include category-link.html name=category.name %}
+  {% endfor %}
+  <a href="{{ '/tabs/categories/' | relative_url }}">All topics {% include icon.html name="arrow-right" %}</a>
+</nav>
 
 <section class="section section--first" id="latest" aria-labelledby="latest-title">
   <div class="container">
@@ -47,27 +38,23 @@ layout: default
       <h2 class="section__title" id="latest-title">Latest articles</h2>
       <a class="section__link arrow-link" href="{{ '/tabs/archives/' | relative_url }}">Full archive {% include icon.html name="arrow-right" %}</a>
     </div>
-    <div class="lead-grid">
-      <div class="lead-grid__feature">
-        {% include post-card.html post=_featured variant="featured" level=3 tags=4 %}
-      </div>
-      <ol class="post-list lead-grid__side" aria-label="More recent articles">
-        {%- assign _shown = 0 %}
-        {%- for p in _posts %}
-          {%- if p.url == _featured.url %}{% continue %}{% endif %}
-          {%- if _shown >= 4 %}{% break %}{% endif %}
-          <li>{% include post-card.html post=p variant="compact" excerpt=false tags=0 %}</li>
-          {%- assign _shown = _shown | plus: 1 %}
-        {%- endfor %}
-      </ol>
-    </div>
+    <ol class="post-list lead-grid">
+      <li>{% include post-card.html post=_featured tags=0 variant="latest" %}</li>
+      {%- assign _shown = 0 %}
+      {%- for p in _posts %}
+        {%- if p.url == _featured.url %}{% continue %}{% endif %}
+        {%- if _shown >= 2 %}{% break %}{% endif %}
+        <li>{% include post-card.html post=p tags=0 variant="latest" %}</li>
+        {%- assign _shown = _shown | plus: 1 %}
+      {%- endfor %}
+    </ol>
 
     <ol class="post-list post-list--grid more-posts" aria-label="Earlier articles">
       {%- assign _skip = 0 %}
       {%- for p in _posts %}
         {%- if p.url == _featured.url %}{% continue %}{% endif %}
         {%- assign _skip = _skip | plus: 1 %}
-        {%- if _skip <= 4 %}{% continue %}{% endif %}
+        {%- if _skip <= 2 %}{% continue %}{% endif %}
         <li>{% include post-card.html post=p %}</li>
       {%- endfor %}
     </ol>
@@ -144,24 +131,6 @@ layout: default
     <ul class="course-grid">
       {%- for c in site.data.course_sites %}
       <li>{% include course-card.html item=c compact=true %}</li>
-      {%- endfor %}
-    </ul>
-  </div>
-</section>
-
-<section class="section" aria-labelledby="projects-title">
-  <div class="container">
-    <div class="section__head">
-      <div>
-        <h2 class="section__title" id="projects-title">Engineering work</h2>
-        <p class="section__desc">Open-source tools and infrastructure behind the writing.</p>
-      </div>
-      <a class="section__link arrow-link" href="{{ '/tabs/projects/' | relative_url }}">All projects {% include icon.html name="arrow-right" %}</a>
-    </div>
-    <ul class="project-grid">
-      {%- assign _featured_projects = site.data.projects | where: "featured", true %}
-      {%- for proj in _featured_projects limit: 3 %}
-      <li>{% include project-card.html item=proj %}</li>
       {%- endfor %}
     </ul>
   </div>

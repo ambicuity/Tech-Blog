@@ -1,5 +1,6 @@
 ---
 layout: page
+ads: false
 icon: fas fa-envelope
 order: 6
 title: Newsletter

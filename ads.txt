@@ -1,0 +1,5 @@
+---
+layout: null
+sitemap: false
+---
+google.com, pub-{{ site.data.measurement.publisher }}, DIRECT, f08c47fec0942fa0

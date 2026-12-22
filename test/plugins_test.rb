@@ -538,6 +538,19 @@ class SiteBuildTest < Minitest::Test
   def read(path) = File.read(File.join(self.class.site_dir, path))
   def exist?(path) = File.exist?(File.join(self.class.site_dir, path))
 
+  def test_measurement_and_ad_coverage
+    assert_match(/\Agoogle\.com, pub-\d{16}, DIRECT, f08c47fec0942fa0\z/, read("ads.txt").strip)
+    production = Jekyll.env == "production"
+    %w[index.html free-stuff/index.html 404.html newsletter/index.html privacy/index.html].each do |path|
+      html = read(path)
+      ads = production && %w[index.html free-stuff/index.html].include?(path)
+      assert_equal production ? 1 : 0, html.scan("data-cf-beacon=").size, path
+      assert_equal production ? 1 : 0, html.scan("data-ga-id=").size, path
+      assert_equal ads ? 1 : 0, html.scan("adsbygoogle.js?client=").size, path
+      assert_equal ads ? 1 : 0, html.scan("/assets/js/placements.js").size, path
+    end
+  end
+
   def self.draft_bundles
     Dir[File.join(ROOT, "content", "posts", "*", "index.md")].filter_map do |index|
       data, = TechBlog::ContentContract.parse_front_matter(File.read(index))
