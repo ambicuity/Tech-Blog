@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320">
+<title>Legacy ClusterPolicy versus ImageValidatingPolicy on Kyverno 1.20</title>
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="f-hatch"/></pattern>
+<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="f-arrowhead"/></marker>
+</defs>
+
+<text x="8" y="20" class="f-title">The same intent, three Kyverno versions</text>
+<rect x="8" y="40" width="224" height="150" class="f-box"/>
+<text x="20" y="64" class="f-label">Kyverno 1.19</text>
+<line x1="8" y1="74" x2="232" y2="74" class="f-rule"/>
+<text x="20" y="98" class="f-code">ClusterPolicy</text>
+<text x="20" y="122" class="f-code">verifyImages rule</text>
+<text x="20" y="150" class="f-a2">executes, deprecated</text>
+<text x="20" y="172" class="f-small">last release that runs it</text>
+<rect x="248" y="40" width="224" height="150" class="f-a3"/>
+<text x="260" y="64" class="f-label">Kyverno 1.20, legacy</text>
+<line x1="248" y1="74" x2="472" y2="74" class="f-rule"/>
+<text x="260" y="98" class="f-code">ClusterPolicy</text>
+<text x="260" y="122" class="f-code">verifyImages rule</text>
+<text x="260" y="150" class="f-a3">stored, not executed</text>
+<text x="260" y="172" class="f-small">kubectl get still shows it</text>
+<rect x="488" y="40" width="224" height="150" class="f-a1"/>
+<text x="500" y="64" class="f-label">Kyverno 1.20, current</text>
+<line x1="488" y1="74" x2="712" y2="74" class="f-rule"/>
+<text x="500" y="98" class="f-code">ImageValidatingPolicy</text>
+<text x="500" y="122" class="f-code">policies.kyverno.io/v1</text>
+<text x="500" y="150" class="f-a1">stable, executes</text>
+<text x="500" y="172" class="f-small">CEL verifyImageSignatures</text>
+<line x1="8" y1="232" x2="712" y2="232" class="f-rule"/>
+<text x="8" y="256" class="f-small">Upgrading the controller without rewriting the policy turns enforcement off,</text>
+<text x="8" y="278" class="f-small">while the object remains readable. Migrate first, then upgrade.</text>
+</svg>

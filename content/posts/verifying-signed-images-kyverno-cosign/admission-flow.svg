@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340">
+<title>Admission flow for a signed image</title>
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="f-hatch"/></pattern>
+<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="f-arrowhead"/></marker>
+</defs>
+
+<text x="8" y="20" class="f-title">From CI signature to admission decision</text>
+<rect x="8" y="40" width="200" height="110" class="f-box"/>
+<text x="20" y="64" class="f-label">CI workflow</text>
+<line x1="8" y1="74" x2="208" y2="74" class="f-rule"/>
+<text x="20" y="98" class="f-code">cosign sign (keyless)</text>
+<text x="20" y="122" class="f-small">identity = workflow + ref</text>
+<text x="20" y="142" class="f-small">issuer = token.actions...</text>
+<line x1="208" y1="95" x2="252" y2="95" class="f-line" marker-end="url(#arrow)"/>
+<rect x="256" y="40" width="200" height="110" class="f-a1"/>
+<text x="268" y="64" class="f-label">Registry</text>
+<line x1="256" y1="74" x2="456" y2="74" class="f-rule"/>
+<text x="268" y="98" class="f-code">app:1.4.2@sha256:aaa...</text>
+<text x="268" y="122" class="f-small">signature over the digest</text>
+<text x="268" y="142" class="f-small">certificate + tlog entry</text>
+<line x1="456" y1="95" x2="500" y2="95" class="f-line" marker-end="url(#arrow)"/>
+<rect x="504" y="40" width="208" height="110" class="f-box"/>
+<text x="516" y="64" class="f-label">Kyverno admission</text>
+<line x1="504" y1="74" x2="712" y2="74" class="f-rule"/>
+<text x="516" y="98" class="f-code">ImageValidatingPolicy</text>
+<text x="516" y="122" class="f-small">verifyImageSignatures()</text>
+<text x="516" y="142" class="f-small">exact subject + issuer</text>
+<line x1="608" y1="150" x2="608" y2="196" class="f-line" marker-end="url(#arrow)"/>
+<rect x="404" y="200" width="148" height="52" class="f-a2"/>
+<text x="456" y="224" class="f-label">Admit</text>
+<text x="434" y="244" class="f-small">digest pinned</text>
+<rect x="564" y="200" width="148" height="52" class="f-a3"/>
+<text x="620" y="224" class="f-label">Deny</text>
+<text x="576" y="244" class="f-small">unsigned / wrong</text>
+<text x="8" y="224" class="f-small">The signature covers a digest,</text>
+<text x="8" y="244" class="f-small">not a tag. Verification binds</text>
+<text x="8" y="264" class="f-small">who signed to what runs.</text>
+<line x1="8" y1="292" x2="712" y2="292" class="f-rule"/>
+<text x="8" y="316" class="f-small">1 CI signs keyless   2 signature attaches to the digest   3 Kyverno checks identity at admission</text>
+</svg>

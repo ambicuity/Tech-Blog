@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 340">
+<title>Identity checks that pass and fail</title>
+<defs>
+<pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" class="f-hatch"/></pattern>
+<marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L8 4 L0 8 z" class="f-arrowhead"/></marker>
+</defs>
+
+<text x="8" y="20" class="f-title">What the identity check actually decides</text>
+<rect x="8" y="36" width="704" height="196" class="f-box"/>
+<text x="20" y="60" class="f-label">Case</text>
+<text x="330" y="60" class="f-label">Signer</text>
+<text x="640" y="60" class="f-label">Result</text>
+<line x1="8" y1="70" x2="712" y2="70" class="f-rule"/>
+<text x="20" y="96" class="f-code">release workflow, main</text>
+<text x="330" y="96" class="f-code">myorg/myrepo release.yaml</text>
+<text x="640" y="96" class="f-a2">ADMIT</text>
+<text x="20" y="124" class="f-code">same workflow, fork</text>
+<text x="330" y="124" class="f-code">attacker/fork release.yaml</text>
+<text x="640" y="124" class="f-a3">DENY</text>
+<text x="20" y="152" class="f-code">right signer, old digest</text>
+<text x="330" y="152" class="f-code">myorg/myrepo, sha256:bbb</text>
+<text x="640" y="152" class="f-a3">DENY</text>
+<text x="20" y="180" class="f-code">right signer, tag only</text>
+<text x="330" y="180" class="f-code">app:1.4.2, no digest</text>
+<text x="640" y="180" class="f-a3">DENY</text>
+<text x="20" y="208" class="f-code">no signature</text>
+<text x="330" y="208" class="f-code">-</text>
+<text x="640" y="208" class="f-a3">DENY</text>
+<line x1="8" y1="264" x2="712" y2="264" class="f-rule"/>
+<text x="8" y="288" class="f-small">Exact subject plus exact issuer plus the admitted digest. Anything looser</text>
+<text x="8" y="310" class="f-small">admits a signer you did not choose, or an image you did not verify.</text>
+</svg>
