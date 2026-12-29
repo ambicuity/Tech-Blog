@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 360">
+  <title>Four input bounds in an MCP server and who owns each one</title>
+  <defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" class="f-hatch"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 z" class="f-arrowhead"/>
+    </marker>
+  </defs>
+  <text x="8" y="20" class="f-title">Request path</text>
+  <rect x="8" y="30" width="704" height="248" fill="url(#hatch)" class="f-frame"/>
+  <g data-step="1">
+    <rect x="24" y="46" width="672" height="44" class="f-a1"/>
+    <text x="40" y="66" class="f-code">1  wire decode</text>
+    <text x="40" y="84" class="f-small">JSON nesting rejected at depth 201 (mcp 2.4.1)</text>
+    <text x="560" y="74" class="f-small">SDK</text>
+  </g>
+  <g data-step="2">
+    <rect x="24" y="102" width="672" height="44" class="f-a2"/>
+    <text x="40" y="122" class="f-code">2  wire validation</text>
+    <text x="40" y="140" class="f-small">elicitation multi-select capped at 1,000 items</text>
+    <text x="560" y="130" class="f-small">SDK</text>
+  </g>
+  <g data-step="3">
+    <rect x="24" y="158" width="672" height="44" class="f-a3"/>
+    <text x="40" y="178" class="f-code">3  tool handler</text>
+    <text x="40" y="196" class="f-small">body bytes, argument sizes, result size, timeout</text>
+    <text x="560" y="186" class="f-small">you</text>
+  </g>
+  <g data-step="4">
+    <rect x="24" y="214" width="672" height="44" class="f-a4"/>
+    <text x="40" y="234" class="f-code">4  logging</text>
+    <text x="40" y="252" class="f-small">formatted message capped at 4,096 chars; redact first</text>
+    <text x="560" y="242" class="f-small">both</text>
+  </g>
+  <line x1="8" y1="300" x2="712" y2="300" class="f-rule"/>
+  <text x="8" y="324" class="f-small">1 decode bound   2 validation bound   3 your budgets   4 log bound</text>
+  <text x="8" y="346" class="f-small">The SDK bounds are floors. Layer 3 has no default until you set one.</text>
+</svg>
