@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 320">
+  <title>Elicitation multi-select cap: 1000 items accepted, 1001 rejected before the handler</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L8 4 L0 8 z" class="f-arrowhead"/>
+    </marker>
+  </defs>
+  <text x="8" y="20" class="f-title">ElicitResult.content multi-select</text>
+  <rect x="8" y="40" width="300" height="64" class="f-a1"/>
+  <text x="24" y="66" class="f-code">tags: 1,000 items</text>
+  <text x="24" y="88" class="f-small">accepted at wire validation</text>
+  <line x1="308" y1="72" x2="380" y2="72" class="f-line" marker-end="url(#arrow)" data-step="1"/>
+  <rect x="388" y="40" width="300" height="64" class="f-box"/>
+  <text x="404" y="66" class="f-code">handler runs</text>
+  <text x="404" y="88" class="f-small">still check against your form</text>
+  <rect x="8" y="140" width="300" height="64" class="f-a3"/>
+  <text x="24" y="166" class="f-code">tags: 1,001 items</text>
+  <text x="24" y="188" class="f-small">ValidationError at wire layer</text>
+  <line x1="308" y1="172" x2="380" y2="172" class="f-line f-dashed" marker-end="url(#arrow)" data-step="2"/>
+  <rect x="388" y="140" width="300" height="64" class="f-box"/>
+  <text x="404" y="166" class="f-code">handler never runs</text>
+  <text x="404" y="188" class="f-small">no per-item work allocated</text>
+  <line x1="8" y1="240" x2="712" y2="240" class="f-rule"/>
+  <text x="8" y="264" class="f-small">1 at the cap   2 over the cap</text>
+  <text x="8" y="288" class="f-small">A form offering 12 choices should reject 13, not wait for 1,001.</text>
+</svg>
