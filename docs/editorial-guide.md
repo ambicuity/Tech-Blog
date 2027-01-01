@@ -255,6 +255,7 @@ uses.
 | 13 | **Argo Rollouts vs Flagger** | DevOps · Comparison | Argo Rollouts 1.10.0: Gateway API through a plugin (plugin system alpha). Flagger 1.45.0: Gateway API built in | both canary articles, blue-green deployments | [Argo Rollouts plugins](https://argoproj.github.io/argo-rollouts/features/traffic-management/plugins/), [Flagger Gateway API](https://docs.flagger.app/tutorials/gatewayapi-progressive-delivery) |
 
 Published from this list: Retries with exponential backoff and jitter (2026-09-29).
+Published outside this list: Bounding MCP Server Inputs Before They Cost You (2026-12-29, mcp 2.4.1 input bounds, Deep Dive).
 When a topic is published, move it to that line. When fewer than five topics remain,
 propose new ones from the target mix above, each with a 2026 angle and verified sources.
 
